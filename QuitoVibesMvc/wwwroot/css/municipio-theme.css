@@ -256,3 +256,69 @@ body {
     padding: 1rem;
     border-radius: 6px;
 }
+
+
+/* Aliases para compatibilidad fluida entre vistas */
+.btn-rojo-alcaldia {
+    background-color: var(--quito-red);
+    color: #FFFFFF;
+    border: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-rojo-alcaldia:hover {
+    background-color: var(--quito-red-hover);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(211, 18, 42, 0.3);
+}
+
+.bg-azul-quito {
+    background-color: var(--quito-blue) !important;
+    color: #FFFFFF !important;
+}
+
+.bg-azul-plomo {
+    background-color: var(--quito-plomo) !important;
+    color: #FFFFFF !important;
+}
+
+.bg-rojo-alcaldia {
+    background-color: var(--quito-red) !important;
+    color: #FFFFFF !important;
+}
+
+.titulo-seccion {
+    color: var(--quito-blue);
+    font-weight: 700;
+    border-left: 4px solid var(--quito-red);
+    padding-left: 0.75rem;
+}
+
+.table-municipio {
+    background: #FFFFFF;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--quito-border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.table-municipio thead th {
+    background-color: var(--quito-blue);
+    color: #FFFFFF;
+    padding: 0.85rem 1rem;
+    font-weight: 600;
+    border: none;
+}
+
+.table-municipio tbody td {
+    padding: 0.85rem 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--quito-border);
+}
+
+.table-municipio tbody tr:hover {
+    background-color: #F8FAFC;
+}

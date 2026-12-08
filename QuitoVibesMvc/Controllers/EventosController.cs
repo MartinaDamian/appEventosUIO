@@ -1,177 +1,189 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using QuitoVibesMvc.Data;
-using QuitoVibesMvc.Models;
+using QuitoVibesMvc.Models.Common;
+using QuitoVibesMvc.Models.ViewModels;
+using QuitoVibesMvc.Services.Interfaces;
 
 namespace QuitoVibesMvc.Controllers
 {
-    [Authorize] // 🔒 PROTECCIÓN STRICTA: Solo accesible para usuarios autenticados
+    /// <summary>
+    /// Panel administrativo. Solo personal autorizado (Admin / GestorCultural).
+    /// El controlador no contiene reglas de negocio ni accede a datos: delega en servicios (SRP + DIP).
+    /// </summary>
+    [Authorize(Roles = "Admin,GestorCultural")]
     public class EventosController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IEventoQueryService _consultas;
+        private readonly IEventoCommandService _comandos;
+        private readonly IEventoFormFactory _formularios;
+        private readonly ICatalogoService _catalogos;
+        private readonly IRucValidationService _ruc;
+        private readonly IPredictionService _prediccion;
+        private readonly ILogger<EventosController> _logger;
 
-        public EventosController(ApplicationDbContext context)
+        public EventosController(
+            IEventoQueryService consultas,
+            IEventoCommandService comandos,
+            IEventoFormFactory formularios,
+            ICatalogoService catalogos,
+            IRucValidationService ruc,
+            IPredictionService prediccion,
+            ILogger<EventosController> logger)
         {
-            _context = context;
+            _consultas = consultas;
+            _comandos = comandos;
+            _formularios = formularios;
+            _catalogos = catalogos;
+            _ruc = ruc;
+            _prediccion = prediccion;
+            _logger = logger;
         }
 
-        // GET: Eventos (Read - Listar)
-        public async Task<IActionResult> Index(string? search, string? categoria, string? lugar)
+        private void AgregarErrores(OperationResult resultado)
         {
-            var query = _context.Eventos.AsQueryable();
-
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                query = query.Where(e => e.Titulo.ToLower().Contains(search.ToLower()) ||
-                                         e.Descripcion.ToLower().Contains(search.ToLower()));
-            }
-
-            if (!string.IsNullOrWhiteSpace(categoria))
-            {
-                query = query.Where(e => e.Categoria == categoria);
-            }
-
-            if (!string.IsNullOrWhiteSpace(lugar))
-            {
-                query = query.Where(e => e.Lugar == lugar);
-            }
-
-            ViewData["CurrentSearch"] = search;
-            ViewData["CurrentCategoria"] = categoria;
-            ViewData["CurrentLugar"] = lugar;
-
-            var eventos = await query.OrderByDescending(e => e.Fecha).ToListAsync();
-            return View(eventos);
+            foreach (var error in resultado.Errors)
+                ModelState.AddModelError(error.Campo ?? string.Empty, error.Mensaje);
         }
 
-        // GET: Eventos/Details/5 (Read - Detalles)
+        // ---------- READ ----------
+        [HttpGet]
+        public async Task<IActionResult> Index(string? search, int? categoriaId, int? parroquiaId, int? estado)
+        {
+            try
+            {
+                return View(await _consultas.ObtenerIndexAsync(search, categoriaId, parroquiaId, estado));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al cargar el listado de eventos.");
+                TempData["ErrorMessage"] = "Ocurrió un error al cargar los eventos culturales.";
+                return View(new EventoIndexViewModel());
+            }
+        }
+
+        [HttpGet]
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var evento = await _context.Eventos
-                .FirstOrDefaultAsync(m => m.Id == id);
-
-            if (evento == null)
-            {
-                return NotFound();
-            }
-
-            return View(evento);
+            if (id == null) return NotFound();
+            var model = await _consultas.ObtenerDetalleAsync(id.Value);
+            return model == null ? NotFound() : View(model);
         }
 
-        // GET: Eventos/Create (Create - Formulario)
-        public IActionResult Create()
-        {
-            return View(new EventoCultural());
-        }
+        // ---------- CREATE ----------
+        [HttpGet]
+        public async Task<IActionResult> Create() => View(await _formularios.NuevoAsync());
 
-        // POST: Eventos/Create (Create - Guardar)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Titulo,Descripcion,Lugar,Direccion,Fecha,Hora,Precio,Categoria,Vibra,ImagenUrl,Organizador,Estado")] EventoCultural evento)
+        public async Task<IActionResult> Create(EventoCreateViewModel model)
         {
             if (ModelState.IsValid)
             {
-                _context.Add(evento);
-                await _context.SaveChangesAsync();
-                TempData["SuccessMessage"] = "¡Evento cultural creado exitosamente en la agenda!";
-                return RedirectToAction(nameof(Index));
+                var resultado = await _comandos.CrearAsync(model);
+                if (resultado.Success)
+                {
+                    TempData["SuccessMessage"] = "¡Evento creado en estado [Borrador] según la máquina de estados!";
+                    return RedirectToAction(nameof(Details), new { id = resultado.Value });
+                }
+                AgregarErrores(resultado);
             }
-            return View(evento);
+
+            await _formularios.PoblarListasAsync(model);
+            return View(model);
         }
 
-        // GET: Eventos/Edit/5 (Update - Formulario)
+        // ---------- UPDATE ----------
+        [HttpGet]
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var evento = await _context.Eventos.FindAsync(id);
-            if (evento == null)
-            {
-                return NotFound();
-            }
-            return View(evento);
+            if (id == null) return NotFound();
+            var model = await _formularios.EdicionAsync(id.Value);
+            return model == null ? NotFound() : View(model);
         }
 
-        // POST: Eventos/Edit/5 (Update - Guardar)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Titulo,Descripcion,Lugar,Direccion,Fecha,Hora,Precio,Categoria,Vibra,ImagenUrl,Organizador,Estado")] EventoCultural evento)
+        public async Task<IActionResult> Edit(int id, EventoEditViewModel model)
         {
-            if (id != evento.Id)
-            {
-                return NotFound();
-            }
+            if (id != model.Id) return NotFound();
 
             if (ModelState.IsValid)
             {
-                try
+                var resultado = await _comandos.ActualizarAsync(model);
+                if (resultado.Success)
                 {
-                    _context.Update(evento);
-                    await _context.SaveChangesAsync();
                     TempData["SuccessMessage"] = "¡Evento actualizado correctamente!";
+                    return RedirectToAction(nameof(Index));
                 }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!EventoExists(evento.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
+                AgregarErrores(resultado);
             }
-            return View(evento);
+
+            await _formularios.PoblarListasAsync(model);
+            return View(model);
         }
 
-        // GET: Eventos/Delete/5 (Delete - Confirmación)
+        // ---------- DELETE ----------
+        [HttpGet]
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var evento = await _context.Eventos
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (evento == null)
-            {
-                return NotFound();
-            }
-
-            return View(evento);
+            if (id == null) return NotFound();
+            var model = await _consultas.ObtenerDetalleAsync(id.Value);
+            return model == null ? NotFound() : View(model);
         }
 
-        // POST: Eventos/Delete/5 (Delete - Eliminar)
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var evento = await _context.Eventos.FindAsync(id);
-            if (evento != null)
-            {
-                _context.Eventos.Remove(evento);
-                await _context.SaveChangesAsync();
-                TempData["SuccessMessage"] = "El evento ha sido eliminado de la agenda de Quito.";
-            }
+            var resultado = await _comandos.EliminarAsync(id);
+            if (resultado.Success)
+                TempData["SuccessMessage"] = "El evento fue removido de la agenda.";
+            else
+                TempData["ErrorMessage"] = resultado.ErrorMessage;
 
             return RedirectToAction(nameof(Index));
         }
 
-        private bool EventoExists(int id)
+        // ---------- CORE 4: transición de estado ----------
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CambiarEstado(CambiarEstadoDto dto)
         {
-            return _context.Eventos.Any(e => e.Id == id);
+            var resultado = await _comandos.CambiarEstadoAsync(dto);
+            if (resultado.Success)
+                TempData["SuccessMessage"] = $"El estado del evento cambió a [{dto.NuevoEstado}].";
+            else
+                TempData["ErrorMessage"] = resultado.ErrorMessage;
+
+            return RedirectToAction(nameof(Details), new { id = dto.EventoId });
+        }
+
+        // ---------- AJAX: listas en cascada ----------
+        [HttpGet]
+        public async Task<IActionResult> GetCantones(int provinciaId) => Json(await _catalogos.CantonesAsync(provinciaId));
+
+        [HttpGet]
+        public async Task<IActionResult> GetParroquias(int cantonId) => Json(await _catalogos.ParroquiasAsync(cantonId));
+
+        [HttpGet]
+        public async Task<IActionResult> GetSubcategorias(int categoriaPrincipalId) =>
+            Json(await _catalogos.SubcategoriasAsync(categoriaPrincipalId));
+
+        // ---------- AJAX: RUC y predicción ----------
+        [HttpGet]
+        public IActionResult ValidarRuc(string ruc)
+        {
+            var valido = _ruc.ValidarRuc(ruc, out var mensaje);
+            return Json(new { valido, mensaje });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> PredecirAforo(int subcategoriaId, int parroquiaId, int aforo, DateTime? fechaHora, string? vibra)
+        {
+            var prediccion = await _prediccion.PredecirAforoYVibraAsync(
+                subcategoriaId, parroquiaId, aforo, fechaHora ?? DateTime.Now.AddDays(7),
+                string.IsNullOrWhiteSpace(vibra) ? "Tradicional" : vibra);
+            return Json(prediccion);
         }
     }
 }

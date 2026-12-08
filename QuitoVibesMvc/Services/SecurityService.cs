@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using QuitoVibesMvc.Services.Interfaces;
 
 namespace QuitoVibesMvc.Services
 {
@@ -10,65 +11,60 @@ namespace QuitoVibesMvc.Services
         bool VerifyPassword(string rawPassword, string storedHash);
     }
 
+    /// <summary>Patrón Strategy: algoritmos de hash intercambiables (OCP).</summary>
+    public interface IPasswordHashStrategy
+    {
+        string Nombre { get; }
+        string Hash(string input);
+    }
+
+    public class Md5PasswordHashStrategy : IPasswordHashStrategy
+    {
+        public string Nombre => "MD5";
+
+        public string Hash(string input)
+        {
+            using var md5 = MD5.Create();
+            return Convert.ToHexString(md5.ComputeHash(Encoding.UTF8.GetBytes(input))).ToLowerInvariant();
+        }
+    }
+
+    public class Sha256PasswordHashStrategy : IPasswordHashStrategy
+    {
+        public string Nombre => "SHA256";
+
+        public string Hash(string input)
+        {
+            using var sha = SHA256.Create();
+            return Convert.ToHexString(sha.ComputeHash(Encoding.UTF8.GetBytes(input))).ToLowerInvariant();
+        }
+    }
+
     public class SecurityService : ISecurityService
     {
-        /// <summary>
-        /// Hash de contraseña usando algoritmo MD5 (según requerimiento de la tarea)
-        /// </summary>
-        public string HashPasswordMd5(string input)
+        private readonly IReadOnlyList<IPasswordHashStrategy> _estrategias;
+
+        public SecurityService(IEnumerable<IPasswordHashStrategy> estrategias)
         {
-            if (string.IsNullOrEmpty(input)) return string.Empty;
-
-            using (MD5 md5 = MD5.Create())
-            {
-                byte[] inputBytes = Encoding.UTF8.GetBytes(input);
-                byte[] hashBytes = md5.ComputeHash(inputBytes);
-
-                StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < hashBytes.Length; i++)
-                {
-                    sb.Append(hashBytes[i].ToString("x2"));
-                }
-                return sb.ToString();
-            }
+            _estrategias = estrategias.ToList();
         }
 
-        /// <summary>
-        /// Hash alternativo usando SHA-256
-        /// </summary>
-        public string HashPasswordSha256(string input)
-        {
-            if (string.IsNullOrEmpty(input)) return string.Empty;
+        private string HashCon(string nombre, string input) =>
+            string.IsNullOrEmpty(input) ? string.Empty
+                : _estrategias.First(e => e.Nombre == nombre).Hash(input);
 
-            using (SHA256 sha256 = SHA256.Create())
-            {
-                byte[] inputBytes = Encoding.UTF8.GetBytes(input);
-                byte[] hashBytes = sha256.ComputeHash(inputBytes);
+        public string HashPasswordMd5(string input) => HashCon("MD5", input);
 
-                StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < hashBytes.Length; i++)
-                {
-                    sb.Append(hashBytes[i].ToString("x2"));
-                }
-                return sb.ToString();
-            }
-        }
+        public string HashPasswordSha256(string input) => HashCon("SHA256", input);
 
-        /// <summary>
-        /// Verifica si la contraseña ingresada coincide con el hash almacenado (compara en MD5 y SHA256)
-        /// </summary>
+        /// <summary>Compara contra cada algoritmo registrado. Ya no existe comparación en texto plano.</summary>
         public bool VerifyPassword(string rawPassword, string storedHash)
         {
             if (string.IsNullOrEmpty(rawPassword) || string.IsNullOrEmpty(storedHash))
                 return false;
 
-            string md5Hash = HashPasswordMd5(rawPassword);
-            string sha256Hash = HashPasswordSha256(rawPassword);
-
-            // Permite validar hashes generados por MD5 o SHA256
-            return string.Equals(md5Hash, storedHash, StringComparison.OrdinalIgnoreCase) ||
-                   string.Equals(sha256Hash, storedHash, StringComparison.OrdinalIgnoreCase) ||
-                   string.Equals(rawPassword, storedHash); // Fallback por seguridad de prueba
+            return _estrategias.Any(e =>
+                string.Equals(e.Hash(rawPassword), storedHash, StringComparison.OrdinalIgnoreCase));
         }
     }
 }

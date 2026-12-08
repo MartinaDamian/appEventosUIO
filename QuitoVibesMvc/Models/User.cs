@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using QuitoVibesMvc.Models.Entities;
 
 namespace QuitoVibesMvc.Models
 {
@@ -24,8 +25,15 @@ namespace QuitoVibesMvc.Models
 
         [Required]
         [StringLength(20)]
-        public string Rol { get; set; } = "Usuario"; // Admin, Organizador, Usuario
+        public string Rol { get; set; } = "Usuario"; // Admin, GestorCultural, Usuario
 
         public DateTime FechaRegistro { get; set; } = DateTime.Now;
+
+        // Relaciones sociales
+        public virtual ICollection<Amistad> AmistadesIniciadas { get; set; } = new List<Amistad>();
+        public virtual ICollection<Amistad> AmistadesRecibidas { get; set; } = new List<Amistad>();
+        public virtual ICollection<Squad> SquadsCreados { get; set; } = new List<Squad>();
+        public virtual ICollection<SquadMiembro> SquadMembresias { get; set; } = new List<SquadMiembro>();
+        public virtual ICollection<CheckIn> CheckIns { get; set; } = new List<CheckIn>();
     }
 }

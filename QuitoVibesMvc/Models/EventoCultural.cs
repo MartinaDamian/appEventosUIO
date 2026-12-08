@@ -1,4 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using QuitoVibesMvc.Models.Entities;
+using QuitoVibesMvc.Models.Enums;
 
 namespace QuitoVibesMvc.Models
 {
@@ -8,54 +11,97 @@ namespace QuitoVibesMvc.Models
         public int Id { get; set; }
 
         [Required(ErrorMessage = "El título del evento es obligatorio.")]
-        [StringLength(100, ErrorMessage = "El título no puede exceder los 100 caracteres.")]
+        [StringLength(150, ErrorMessage = "El título no puede exceder los 150 caracteres.")]
         [Display(Name = "Título del Evento")]
         public string Titulo { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "La descripción es obligatoria.")]
-        [StringLength(1000, ErrorMessage = "La descripción no puede exceder los 1000 caracteres.")]
-        [Display(Name = "Descripción")]
+        [StringLength(2000, ErrorMessage = "La descripción no puede exceder los 2000 caracteres.")]
+        [Display(Name = "Descripción Cultural")]
         public string Descripcion { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "El lugar o sector es obligatorio.")]
-        [StringLength(100)]
-        [Display(Name = "Lugar / Sector (ej. Centro Histórico)")]
-        public string Lugar { get; set; } = string.Empty;
+        /// <summary>
+        /// Validación Estricta Etapa 2: Aforo mayor a 0 estrictamente.
+        /// </summary>
+        [Required(ErrorMessage = "El aforo es obligatorio.")]
+        [Range(1, 1000000, ErrorMessage = "El aforo (capacidad) debe ser estrictamente mayor a 0.")]
+        [Display(Name = "Aforo Máximo Permitido")]
+        public int Aforo { get; set; } = 100;
 
-        [StringLength(200)]
-        [Display(Name = "Dirección Exacta")]
+        /// <summary>
+        /// Fechas validadas en C# backend (FechaInicio no en el pasado, FechaFin >= FechaInicio).
+        /// </summary>
+        [Required(ErrorMessage = "La fecha y hora de inicio son obligatorias.")]
+        [DataType(DataType.DateTime)]
+        [Display(Name = "Fecha y Hora de Inicio")]
+        public DateTime FechaInicio { get; set; }
+
+        [Required(ErrorMessage = "La fecha y hora de finalización son obligatorias.")]
+        [DataType(DataType.DateTime)]
+        [Display(Name = "Fecha y Hora de Fin")]
+        public DateTime FechaFin { get; set; }
+
+        [Range(0, 10000, ErrorMessage = "El precio debe ser un valor válido entre $0 y $10,000 USD.")]
+        [Display(Name = "Precio de Entrada ($ USD)")]
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal Precio { get; set; } = 0.00m;
+
+        [StringLength(500)]
+        [Display(Name = "URL del Afiche o Fotografía")]
+        public string? ImagenUrl { get; set; }
+
+        [StringLength(60)]
+        [Display(Name = "Vibra / Estilo")]
+        public string Vibra { get; set; } = "Tradicional"; // Tradicional, Bohemio, Familiar, Nocturno, Juvenil, Vanguardista
+
+        [StringLength(250)]
+        [Display(Name = "Dirección Específica o Referencia")]
         public string Direccion { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "La fecha del evento es obligatoria.")]
-        [DataType(DataType.Date)]
-        [Display(Name = "Fecha del Evento")]
-        public DateTime Fecha { get; set; } = DateTime.Now.AddDays(7);
+        // ==========================================
+        // CASCADING LOCATION (Parroquia -> Canton -> Provincia)
+        // ==========================================
+        [Required(ErrorMessage = "Debe seleccionar una parroquia válida de la lista jerárquica.")]
+        [Display(Name = "Parroquia")]
+        public int ParroquiaId { get; set; }
 
-        [StringLength(20)]
-        [Display(Name = "Hora de Inicio")]
-        public string Hora { get; set; } = "18:00";
+        [ForeignKey(nameof(ParroquiaId))]
+        public virtual Parroquia Parroquia { get; set; } = null!;
 
-        [Range(0, 1000, ErrorMessage = "El precio debe estar entre $0 y $1000.")]
-        [Display(Name = "Precio ($ USD)")]
-        public decimal Precio { get; set; } = 0;
+        // ==========================================
+        // CASCADING CATEGORY (Subcategoria -> CategoriaPrincipal)
+        // ==========================================
+        [Required(ErrorMessage = "Debe seleccionar una subcategoría cultural.")]
+        [Display(Name = "Subcategoría Cultural")]
+        public int SubcategoriaId { get; set; }
 
-        [Required(ErrorMessage = "La categoría es obligatoria.")]
-        [StringLength(50)]
-        [Display(Name = "Categoría")]
-        public string Categoria { get; set; } = "Concierto"; // Concierto, Feria, Teatro, Fiestas de Quito, Exposición, Gastronomía
+        [ForeignKey(nameof(SubcategoriaId))]
+        public virtual Subcategoria Subcategoria { get; set; } = null!;
 
-        [StringLength(50)]
-        [Display(Name = "Vibra / Estilo")]
-        public string Vibra { get; set; } = "Tradicional"; // Tradicional, Familiar, Juvenil, Nocturna, Relajada
+        // ==========================================
+        // ORGANIZADOR (Con validación estricta de RUC)
+        // ==========================================
+        [Required(ErrorMessage = "Debe vincular a un organizador cultural registrado.")]
+        [Display(Name = "Organizador Responsable")]
+        public int OrganizadorId { get; set; }
 
-        [Display(Name = "URL de Imagen del Evento")]
-        public string ImagenUrl { get; set; } = "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600";
+        [ForeignKey(nameof(OrganizadorId))]
+        public virtual Organizador Organizador { get; set; } = null!;
 
-        [StringLength(100)]
-        [Display(Name = "Entidad / Organizador")]
-        public string Organizador { get; set; } = "Secretaría de Cultura - Municipio de Quito";
-
+        // ==========================================
+        // CORE 4: FINITE STATE MACHINE (FSM)
+        // Borrador -> PendienteRevision -> Publicado -> Concluido -> Cancelado
+        // ==========================================
+        [Required]
         [Display(Name = "Estado del Evento")]
-        public string Estado { get; set; } = "Activo"; // Activo, Finalizado, Cancelado
+        public EstadoEvento Estado { get; set; } = EstadoEvento.Borrador;
+
+        public DateTime FechaCreacion { get; set; } = DateTime.Now;
+        public DateTime? FechaUltimaModificacion { get; set; }
+
+        // ==========================================
+        // CORE 1: CHECK-INS (Colaborative Filtering)
+        // ==========================================
+        public virtual ICollection<CheckIn> CheckIns { get; set; } = new List<CheckIn>();
     }
 }

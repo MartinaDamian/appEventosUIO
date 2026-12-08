@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: quito-vibes-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    plan: free
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Jwt__Key
+        generateValue: true
+      - key: Jwt__Issuer
+        value: QuitoVibes
+      - key: Jwt__Audience
+        value: QuitoVibesPortal
+      # Reemplaza con la URL de tu SPA en Vercel o Netlify (pueden ser varias separadas por coma)
+      - key: CORS_ORIGINS
+        value: https://quito-vibes-portal.vercel.app
+      - key: PortalCiudadano__Url
+        value: https://quito-vibes-portal.vercel.app
+      # Opcional: agrega DATABASE_URL de Neon/Supabase/Render Postgres para persistencia permanente
+      # - key: DATABASE_URL
+      #   sync: false

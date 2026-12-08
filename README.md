@@ -1,160 +1,129 @@
-# 🏛️ Quito Vibes - Sistema de Gestión Cultural (ASP.NET Core MVC)
+# 🏛️ Quito Vibes / A la Vuelta — Plataforma Cultural (ASP.NET Core 9 MVC + API REST + React SPA)
 
 [![.NET Version](https://img.shields.io/badge/.NET-9.0-512BD4?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com/)
-[![Architecture](https://img.shields.io/badge/Pattern-MVC-blue?style=for-the-badge)](https://learn.microsoft.com/aspnet/core/mvc/overview)
-[![Security](https://img.shields.io/badge/Auth-Cookie_%2B_MD5-red?style=for-the-badge&logo=security)](https://learn.microsoft.com/aspnet/core/security/authentication/cookie)
-[![Design](https://img.shields.io/badge/Style-Municipio_de_Quito-002B49?style=for-the-badge)](https://www.quito.gob.ec/)
+[![React](https://img.shields.io/badge/React-18_%2B_Vite-61DAFB?style=for-the-badge&logo=react)](https://react.dev/)
+[![Architecture](https://img.shields.io/badge/SOLID_%2B_Patterns-Repository%20%7C%20State%20%7C%20Strategy%20%7C%20Factory-blue?style=for-the-badge)]()
+[![Tests](https://img.shields.io/badge/xUnit-28_Passed-brightgreen?style=for-the-badge)]()
 
-Aplicación web desarrollada bajo el patrón **Model-View-Controller (MVC)** para la administración de eventos de la agenda cultural del **Distrito Metropolitano de Quito**. Incluye sistema de **Autenticación (Login)** con contraseñas encriptadas en **MD5**, **protección estricta de rutas mediante atributos `[Authorize]`**, un módulo **CRUD completo** (Crear, Leer, Actualizar, Eliminar) y una interfaz con la **identidad visual oficial del Municipio de Quito**.
+Plataforma web integral para la agenda cultural y red social del **Distrito Metropolitano de Quito**, evolucionada bajo el proceso de diseño de ingeniería **UDLA-ABET** con arquitectura desacoplada en dos aplicaciones que comparten el mismo dominio y base de datos:
+
+1. **Panel Administrativo MVC (`QuitoVibesMvc/`)**: aplicación ASP.NET Core 9 MVC protegida por cookies y roles (`Admin`, `GestorCultural`) para el registro y trazabilidad de eventos culturales, con cascadas AJAX, validación matemática de RUC (SRI) y máquina de estados finitos (FSM).
+2. **API REST JSON (`QuitoVibesMvc/Controllers/Api/`)**: expone bajo `/api/v1/*` la cartelera pública, catálogos jerárquicos, autenticación JWT, check-ins sociales, recomendaciones colaborativas y grafo social, con documentación interactiva en `/swagger`.
+3. **Portal Ciudadano SPA (`quito-vibes-portal/`)**: aplicación web en **React 18 + Vite** orientada exclusivamente a ciudadanos que consume la API REST JSON.
 
 ---
 
-## 🎨 Identidad Visual y Paleta de Colores (Municipio de Quito)
+## 🧩 Principios SOLID y Patrones de Diseño Aplicados
 
-El diseño del proyecto recrea la estética oficial de los portales web del Municipio de Quito mediante la paleta de colores requerida:
-
-| Color | Código Hex | Uso en la Aplicación |
+| Principio / Patrón | Problema original detectado | Solución aplicada |
 | :--- | :--- | :--- |
-| **Azul Institucional Quito** | `#002B49` | Cabeceras principales, Navbar, Títulos de tablas y Footers |
-| **Rojo Alcaldía** | `#D3122A` | Botones de acción principales, Badges destacados y detalles del banner |
-| **Azul Plomo Bajo (Slate)** | `#334155` | Tarjetas de contenido, bordes de sección y acentos secundarios |
-| **Plomo Claro Fondo** | `#F8FAFC` | Fondo de pantalla y contenedores |
+| **SRP (Single Responsibility)** | `EventoService` concentraba consultas, comandos, validaciones, mapeo, listas desplegables y validación de RUC; las reglas de negocio estaban duplicadas en el controlador. | Separación en `EventoQueryService`, `EventoCommandService`, `EventoValidator`, `EventoMapper`, `EventoFormFactory` y `CatalogoService`. |
+| **OCP (Open/Closed)** | La FSM usaba un diccionario rígido, el recomendador tenía puntajes quemados y la predicción usaba condicionales fijos. | Extensible por registro de nuevas clases de estado (`IEstadoEvento`), estrategias de recomendación (`IRecommendationStrategy`), factores de demanda (`IFactorDemanda`) y estrategias de hash (`IPasswordHashStrategy`). |
+| **DIP (Dependency Inversion)** | `EventosController` y `HomeController` inyectaban `ApplicationDbContext` directamente. | Abstracción mediante `IUnitOfWork` y repositorios (`IEventoRepository`, `ICatalogoRepository`, `ISocialRepository`, `IUserRepository`, `IEstadisticasRepository`). |
+| **Patrón Repository + Unit of Work** | Consultas EF Core dispersas en controladores y servicios. | Encapsulado en `Repositories/` con transacciones coordinadas en `UnitOfWork`. |
+| **Patrón State (Core 4)** | Transiciones de estado manejadas en diccionario estático. | Clases `EstadoBorrador`, `EstadoPendienteRevision`, `EstadoPublicado`, `EstadoConcluido`, `EstadoCancelado` en `Services/States/`. |
+| **Patrón Strategy (Cores 1 y 3 + Seguridad)** | Lógica monolítica en recomendación, predicción y hashing (que además contenía un fallback inseguro en texto plano). | `AfinidadSocialStrategy`, `PreferenciaCategoriaStrategy`, `PopularidadStrategy`; `FactorDiaSemana`, `FactorHorario`; `Md5PasswordHashStrategy`, `Sha256PasswordHashStrategy` (sin texto plano). |
+| **Patrón Factory** | Duplicación al construir formularios y pérdida de listas en cascada al fallar validaciones. | `EventoFormFactory` arma y repuebla las listas jerárquicas (`Provincia → Cantón → Parroquia`, `Categoría → Subcategoría`). |
 
 ---
 
-## 🔐 Características de Seguridad y Autenticación
+## 🧠 Los 4 Cores Funcionales
 
-### 1. Encriptación de Contraseñas (MD5)
-Las contraseñas de los usuarios no se almacenan en texto plano en la base de datos. Se utiliza el servicio `SecurityService` que implementa el algoritmo **MD5** (y SHA-256) para generar hashes criptográficos:
-
-```csharp
-public string HashPasswordMd5(string input)
-{
-    using (MD5 md5 = MD5.Create())
-    {
-        byte[] inputBytes = Encoding.UTF8.GetBytes(input);
-        byte[] hashBytes = md5.ComputeHash(inputBytes);
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < hashBytes.Length; i++)
-        {
-            sb.Append(hashBytes[i].ToString("x2"));
-        }
-        return sb.ToString();
-    }
-}
-```
-
-### 2. Protección de Rutas (`[Authorize]`)
-El controlador de la sección privada `EventosController` está estrictamente decorado con `[Authorize]`. Intentar ingresar a cualquier URL interna (ej. `/Eventos`, `/Eventos/Create`, `/Eventos/Edit/1`) sin una Cookie de sesión activa **bloquea el acceso y redirige automáticamente** a `/Account/Login?ReturnUrl=...`.
+- **Core 1 — Collaborative Filtering Engine (`RecommendationService`):** recomienda eventos vigentes no visitados combinando afinidad social con amigos, preferencias de subcategoría del usuario y sus `Squads`, y popularidad.
+- **Core 2 — Social Graph Analysis (`SocialGraphService` + `CheckInService`):** cada amistad (`Amistad`) es una arista ponderada (`PesoAfinidad`). Al hacer check-in en un evento (`POST /api/v1/checkins`), el sistema detecta coincidencias con amigos o miembros del mismo squad y recalcula dinámicamente `PesoAfinidad`.
+- **Core 3 — Probabilistic Modeling (`PredictionService`):** consultas LINQ agregadas suavizadas con prior bayesiano + estrategias de día/horario para estimar ocupación esperada, nivel de riesgo de sobreaforo y compatibilidad de vibra.
+- **Core 4 — Finite State Machine (`EventoStateMachineService`):** ciclo `Borrador → PendienteRevision → Publicado → Concluido` (con `Cancelado`), bloqueando saltos ilegales en el backend.
 
 ---
 
-## 🔑 Credenciales de Prueba para Evaluación
+## 🌐 Endpoints de la API REST (`/api/v1`)
 
-Al iniciar la aplicación por primera vez, el sistema puebla la base de datos mediante `DbInitializer` con las siguientes credenciales predeterminadas:
+Documentación interactiva disponible en `/swagger`.
 
-| Rol | Usuario / Correo | Contraseña | Hash MD5 Almacenado |
+| Método | Ruta | Auth | Descripción |
 | :--- | :--- | :--- | :--- |
-| **Administrador** | `admin` | `admin123` | `0192023a7bbd73250516f069df18b500` |
-| **Ciudadano** | `usuario` | `quito123` | `75a7c20ad761ffecaebe1b63e80f2d3d` |
+| `POST` | `/api/v1/auth/login` | Pública | Autenticación de usuario y emisión de token JWT Bearer. |
+| `GET` | `/api/v1/eventos` | Pública | Cartelera paginada de eventos publicados y vigentes (filtros: `search`, `categoriaId`, `parroquiaId`). |
+| `GET` | `/api/v1/eventos/{id}` | Pública | Detalle de evento publicado incluyendo predicción probabilística (Core 3). |
+| `GET` | `/api/v1/catalogos/provincias` | Pública | Lista de provincias. |
+| `GET` | `/api/v1/catalogos/provincias/{id}/cantones` | Pública | Cantones por provincia. |
+| `GET` | `/api/v1/catalogos/cantones/{id}/parroquias` | Pública | Parroquias por cantón. |
+| `GET` | `/api/v1/catalogos/categorias` | Pública | Categorías culturales principales. |
+| `GET` | `/api/v1/catalogos/categorias/{id}/subcategorias` | Pública | Subcategorías por categoría principal. |
+| `POST` | `/api/v1/checkins` | JWT | Registra check-in y refuerza `PesoAfinidad` con coincidencias (Cores 1 y 2). |
+| `GET` | `/api/v1/checkins/mios` | JWT | Historial de check-ins del ciudadano. |
+| `GET` | `/api/v1/me` | JWT | Perfil del usuario autenticado. |
+| `GET` | `/api/v1/me/recomendaciones` | JWT | Recomendaciones puntuadas con motivos (Core 1). |
+| `GET` | `/api/v1/me/grafo` | JWT | Grafo social ponderado (amigos + `PesoAfinidad`) y squads (Core 2). |
+| `GET` | `/api/v1/me/squads/{id}/recomendaciones` | JWT | Recomendaciones grupales para un squad. |
 
 ---
 
-## 🚀 Instrucciones para Ejecutar el Proyecto
+## 🔑 Credenciales de Prueba
 
-### Requisitos Previos
-* [.NET 8.0 SDK](https://dotnet.microsoft.com/download) o **.NET 9.0 SDK** instalado en el sistema.
-
-### Pasos de Ejecución
-1. **Clonar el repositorio:**
-   ```bash
-   git clone https://github.com/tu-usuario/quito-vibes-mvc.git
-   cd quito-vibes-mvc/QuitoVibesMvc
-   ```
-
-2. **Ejecutar la aplicación:**
-   ```bash
-   dotnet run
-   ```
-
-3. **Abrir en el navegador:**
-   Navega a `http://localhost:5000` o la URL indicada en la consola (ej: `https://localhost:7001`).
+| Rol | Usuario | Contraseña | Acceso |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin` | `admin123` | Panel Administrativo MVC + API |
+| **Gestor Cultural** | `gestor` | `quito123` | Panel Administrativo MVC + API |
+| **Ciudadano (Squad)** | `usuario` | `quito123` | Portal Ciudadano React (JWT) — bloqueado en Panel Admin |
+| **Amigo Squad** | `amigo` | `quito123` | Portal Ciudadano React (JWT) — ideal para probar Check-In en *Gala Lírica* y ver subir la afinidad con `usuario` de `12.5` a `15.0` |
+| **Ciudadana** | `ana` | `quito123` | Portal Ciudadano React (JWT) |
 
 ---
 
-## 📹 Guión Detallado para Grabar el Video (Máximo 3 Minutos)
+## 🚀 Ejecución Local
 
-Utiliza esta estructura paso a paso para grabar tu video demostrativo en Loom o YouTube:
-
-```mermaid
-timeline
-    title Estructura del Video Demostrativo (3 Minutos)
-    0:00 - 0:45 : Demostración de Seguridad & Bloqueo de URLs
-    0:45 - 1:30 : Login & Explicación de Encriptación MD5
-    1:30 - 2:30 : Demostración del Módulo CRUD Completo
-    2:30 - 3:00 : Logout & Verificación Final
+### 1. Backend (Panel Admin MVC + API REST + Swagger)
+```bash
+cd QuitoVibesMvc
+dotnet run
 ```
+- Panel Admin MVC: `http://localhost:5000`
+- Swagger OpenAPI: `http://localhost:5000/swagger`
 
-### ⏱️ Desglose Minuto a Minuto
+### 2. Frontend (Portal Ciudadano React + Vite)
+```bash
+cd quito-vibes-portal
+npm install
+npm run dev
+```
+- Portal Ciudadano: `http://localhost:5173`
 
-#### **1. Bloqueo de Rutas no Autenticadas (0:00 - 0:45)**
-* **Acción:** Abre el navegador en modo incógnito (o asegúrate de no haber iniciado sesión).
-* **Acción:** Copia e intenta acceder directamente a la URL protegida: `http://localhost:5000/Eventos` o `http://localhost:5000/Eventos/Create`.
-* **Lo que muestra el video:** El sistema rebota la solicitud y redirige automáticamente a `http://localhost:5000/Account/Login?ReturnUrl=/Eventos`.
-* **Discurso sugerido:** *"Como se puede observar, al intentar ingresar a la sección de administración de eventos sin haber iniciado sesión, la aplicación bloquea el acceso y nos redirige a la pantalla de Login manteniendo el ReturnUrl."*
-
-#### **2. Inicio de Sesión y Encriptación MD5 (0:45 - 1:30)**
-* **Acción:** Ingresa el usuario `admin` y la contraseña `admin123`. Presiona **Ingresar al Sistema**.
-* **Acción:** Muestra rápidamente el archivo `Services/SecurityService.cs` en el editor de código mostrando la función `HashPasswordMd5`.
-* **Lo que muestra el video:** Inicio de sesión exitoso y la insignia del usuario `admin` en la barra superior.
-* **Discurso sugerido:** *"Al autenticarnos con las credenciales admin / admin123, el sistema valida la contraseña convirtiéndola a hash MD5 mediante el SecurityService y comparándola con el registro en la base de datos SQL."*
-
-#### **3. Demostración del CRUD Protegido (1:30 - 2:30)**
-* **Acción (Read):** Muestra el listado de eventos con la estética del Municipio de Quito (Azul `#002B49`, Rojo `#D3122A` y Plomo Bajo `#334155`).
-* **Acción (Create):** Haz clic en **"+ Crear Nuevo Evento"**, llena el formulario (ej: *"Desfile de las Fiestas de Quito"*) y guarda.
-* **Acción (Edit):** Edita el evento recién creado o uno existente cambiando la fecha o el precio.
-* **Acción (Delete):** Haz clic en **"Eliminar"** y confirma la remoción.
-* **Discurso sugerido:** *"Estando autenticados, accedemos al módulo CRUD completo donde podemos listar los eventos culturales de Quito, crear nuevas actividades, modificar registros existentes y eliminar eventos finalizados."*
-
-#### **4. Cierre de Sesión y Comprobación Final (2:30 - 3:00)**
-* **Acción:** Presiona el botón **"Cerrar Sesión"** en el Navbar.
-* **Acción:** Intenta presionar el botón "Atrás" del navegador o ingresar nuevamente a `/Eventos`.
-* **Lo que muestra el video:** La sesión se destruye correctamente y el sistema exige autenticación nuevamente.
-* **Discurso sugerido:** *"Al cerrar sesión, la Cookie de autenticación se elimina y las URLs quedan nuevamente protegidas contra accesos no autorizados."*
+### 3. Pruebas Automatizadas (xUnit)
+```bash
+dotnet test QuitoVibes.sln
+```
+Ejecuta **28 pruebas** (25 unitarias + 3 funcionales de extremo a extremo contra la aplicación completa).
 
 ---
 
-## 📂 Estructura del Código Fuente
+## ☁️ Guía de Despliegue (Gratis)
 
-```
-QuitoVibesMvc/
-├── Controllers/
-│   ├── AccountController.cs       # Login, Logout y control de acceso
-│   ├── EventosController.cs       # Controller CRUD [Authorize]
-│   └── HomeController.cs          # Inicio del portal
-├── Data/
-│   ├── ApplicationDbContext.cs    # DbContext EF Core
-│   └── DbInitializer.cs           # Datos de prueba e inicialización
-├── Models/
-│   ├── User.cs                    # Entidad de Usuario
-│   ├── EventoCultural.cs          # Entidad de Evento (CRUD)
-│   └── ViewModels/
-│       └── LoginViewModel.cs      # Modelo del formulario de login
-├── Services/
-│   └── SecurityService.cs         # Implementación de Hashing MD5 / SHA256
-├── Views/
-│   ├── Account/
-│   │   ├── Login.cshtml           # Vista Login (Estilo Municipio)
-│   │   └── AccessDenied.cshtml    # Vista Acceso Denegado
-│   ├── Eventos/                   # Vistas del CRUD (Index, Create, Edit, Details, Delete)
-│   └── Shared/
-│       ├── _Layout.cshtml         # Layout base con cabecera y footer institucional
-│       └── _LoginPartial.cshtml   # Estado de sesión de usuario
-└── wwwroot/
-    └── css/
-        └── municipio-theme.css    # Paleta de colores Azul, Rojo y Plomo Bajo
-```
+### Paso 1: Subir el repositorio a GitHub
+Sube toda la carpeta raíz (incluye `Dockerfile`, `render.yaml`, `QuitoVibesMvc/` y `quito-vibes-portal/`).
+
+### Paso 2: Desplegar Backend (MVC + API) en **Render**
+1. En [Render](https://render.com), crea un **New Web Service** conectando tu repositorio (o usa **New Blueprint** para detectar `render.yaml` automáticamente).
+2. Runtime: **Docker** (usa el `Dockerfile` raíz). Health Check Path: `/health`.
+3. Variables de entorno recomendadas:
+   - `ASPNETCORE_ENVIRONMENT=Production`
+   - `Jwt__Key=<cadena secreta aleatoria de al menos 32 caracteres>`
+   - `Jwt__Issuer=QuitoVibes`
+   - `Jwt__Audience=QuitoVibesPortal`
+   - `CORS_ORIGINS=https://tu-portal.vercel.app` *(se actualiza en el paso 3)*
+   - `PortalCiudadano__Url=https://tu-portal.vercel.app`
+   - *(Opcional para persistencia permanente)* `DATABASE_URL=<connection string postgresql://... de Neon, Supabase o Render Postgres>`. Si no se define, usa SQLite con siembra automática al iniciar.
+
+### Paso 3: Desplegar Frontend (React SPA) en **Vercel** o **Netlify**
+1. Importa el mismo repositorio en [Vercel](https://vercel.com) (o [Netlify](https://netlify.com)).
+2. Configura **Root Directory** = `quito-vibes-portal`.
+3. Build command: `npm run build` | Output directory: `dist`.
+4. Variable de entorno:
+   - `VITE_API_URL=https://tu-backend.onrender.com` *(sin barra final)*.
+5. Copia la URL asignada (ej. `https://quito-vibes-portal.vercel.app`) y pégala en `CORS_ORIGINS` y `PortalCiudadano__Url` en Render.
 
 ---
 
-*Desarrollado para la materia de Ingeniería Web - 7mo Semestre.*
+## 📄 Documentación de Ingeniería (UDLA-ABET)
+
+El informe completo siguiendo el proceso de diseño de ingeniería de 7 etapas (diagnóstico, alternativas con matriz ponderada, diagramas UML, SOLID/patrones, pruebas y especificación de API JSON) está disponible en [`DOCUMENTO_INGENIERIA_UDLA_ABET.md`](./DOCUMENTO_INGENIERIA_UDLA_ABET.md).

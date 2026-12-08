@@ -1,67 +1,72 @@
-@model QuitoVibesMvc.Models.EventoCultural
+@model QuitoVibesMvc.Models.ViewModels.EventoCreateViewModel
 
 @{
-    ViewData["Title"] = "Crear Evento Cultural";
+    ViewData["Title"] = "Nuevo Evento Cultural - Administración";
 }
 
 <div class="row justify-content-center">
-    <div class="col-md-9 col-lg-8">
-        <div class="card card-quito shadow-md">
-            <div class="card-header card-quito-header d-flex justify-content-between align-items-center">
-                <span class="fs-5"><i class="bi bi-plus-circle-fill me-2 text-danger"></i>Registrar Nuevo Evento Cultural</span>
-                <span class="badge bg-light text-dark">Municipio de Quito</span>
+    <div class="col-lg-10">
+
+        <!-- Encabezado -->
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h2 class="titulo-seccion mb-1">
+                    <i class="bi bi-file-earmark-plus me-2"></i>Registrar Evento en la Agenda Cultural
+                </h2>
+                <small class="text-muted">
+                    Formulario oficial de ingreso con integridad relacional en cascada y validación criptográfica de RUC.
+                </small>
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Volver a la Lista
+            </a>
+        </div>
+
+        <div class="card card-quito shadow-sm mb-4">
+            <div class="card-header card-quito-header py-3">
+                <h5 class="mb-0 text-white fw-bold">
+                    <i class="bi bi-shield-check me-2 text-warning"></i>Datos Generales y Relacionales del Evento
+                </h5>
             </div>
             <div class="card-body p-4">
-                <form asp-action="Create" method="post">
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-                    <div class="row g-3">
+                <form asp-action="Create" method="post" id="formCrearEvento">
+                    @Html.AntiForgeryToken()
+
+                    <!-- Resumen de Errores de Backend -->
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger shadow-sm py-2 mb-4" role="alert"></div>
+
+                    <!-- SECCIÓN 1: IDENTIFICACIÓN BÁSICA -->
+                    <h6 class="text-uppercase fw-bold text-secondary border-bottom pb-2 mb-3">
+                        <i class="bi bi-info-circle-fill text-primary me-2"></i>1. Información General
+                    </h6>
+
+                    <div class="row g-3 mb-4">
                         <div class="col-md-12">
-                            <label asp-for="Titulo" class="form-label fw-semibold text-secondary"></label>
-                            <input asp-for="Titulo" class="form-control form-control-quito" placeholder="Ej. Serenata Quiteña en la Plaza de San Francisco" />
+                            <label asp-for="Titulo" class="form-label fw-semibold"></label>
+                            <input asp-for="Titulo" class="form-control form-control-quito" placeholder="Ej: Serenata Tradicional en la Plaza de San Francisco" />
                             <span asp-validation-for="Titulo" class="text-danger small"></span>
                         </div>
 
                         <div class="col-md-12">
-                            <label asp-for="Descripcion" class="form-label fw-semibold text-secondary"></label>
-                            <textarea asp-for="Descripcion" class="form-control form-control-quito" rows="3" placeholder="Descripción detallada del programa, artistas y recomendaciones..."></textarea>
+                            <label asp-for="Descripcion" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Descripcion" class="form-control form-control-quito" rows="3" placeholder="Detalle las actividades, artistas, recomendaciones para la ciudadanía..."></textarea>
                             <span asp-validation-for="Descripcion" class="text-danger small"></span>
                         </div>
 
-                        <div class="col-md-6">
-                            <label asp-for="Lugar" class="form-label fw-semibold text-secondary"></label>
-                            <select asp-for="Lugar" class="form-select form-control-quito">
-                                <option value="Centro Histórico">Centro Histórico</option>
-                                <option value="La Mariscal">La Mariscal</option>
-                                <option value="Parque La Carolina">Parque La Carolina</option>
-                                <option value="Parque El Ejido">Parque El Ejido</option>
-                                <option value="Cumbayá">Cumbayá</option>
-                                <option value="Villa Flora / Sur de Quito">Villa Flora / Sur de Quito</option>
-                                <option value="Calderón / Norte">Calderón / Norte</option>
-                            </select>
-                            <span asp-validation-for="Lugar" class="text-danger small"></span>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label asp-for="Direccion" class="form-label fw-semibold text-secondary"></label>
-                            <input asp-for="Direccion" class="form-control form-control-quito" placeholder="Ej. Calles Benalcázar y Sucre" />
-                            <span asp-validation-for="Direccion" class="text-danger small"></span>
+                        <div class="col-md-4">
+                            <label asp-for="Aforo" class="form-label fw-semibold text-danger">
+                                <i class="bi bi-people-fill me-1"></i>Aforo (Capacidad Máxima) *
+                            </label>
+                            <input asp-for="Aforo" type="number" min="1" step="1" id="inputAforo" class="form-control form-control-quito" />
+                            <span asp-validation-for="Aforo" class="text-danger small"></span>
+                            <small class="text-muted fst-italic" style="font-size: 0.75rem;">Regla: Estrictamente mayor a 0.</small>
                         </div>
 
                         <div class="col-md-4">
-                            <label asp-for="Fecha" class="form-label fw-semibold text-secondary"></label>
-                            <input asp-for="Fecha" type="date" class="form-control form-control-quito" />
-                            <span asp-validation-for="Fecha" class="text-danger small"></span>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label asp-for="Hora" class="form-label fw-semibold text-secondary"></label>
-                            <input asp-for="Hora" class="form-control form-control-quito" placeholder="Ej. 19:00" />
-                            <span asp-validation-for="Hora" class="text-danger small"></span>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label asp-for="Precio" class="form-label fw-semibold text-secondary"></label>
+                            <label asp-for="Precio" class="form-label fw-semibold">
+                                <i class="bi bi-currency-dollar me-1 text-success"></i>Precio de Entrada (USD)
+                            </label>
                             <div class="input-group">
                                 <span class="input-group-text">$</span>
                                 <input asp-for="Precio" type="number" step="0.50" min="0" class="form-control form-control-quito" />
@@ -69,60 +74,360 @@
                             <span asp-validation-for="Precio" class="text-danger small"></span>
                         </div>
 
-                        <div class="col-md-6">
-                            <label asp-for="Categoria" class="form-label fw-semibold text-secondary"></label>
-                            <select asp-for="Categoria" class="form-select form-control-quito">
-                                <option value="Fiestas de Quito">Fiestas de Quito</option>
-                                <option value="Concierto">Concierto</option>
-                                <option value="Teatro">Teatro</option>
-                                <option value="Exposición">Exposición</option>
-                                <option value="Gastronomía">Gastronomía</option>
-                                <option value="Feria Artesanal">Feria Artesanal</option>
-                            </select>
-                            <span asp-validation-for="Categoria" class="text-danger small"></span>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label asp-for="Vibra" class="form-label fw-semibold text-secondary"></label>
-                            <select asp-for="Vibra" class="form-select form-control-quito">
-                                <option value="Tradicional">Tradicional</option>
-                                <option value="Familiar">Familiar</option>
-                                <option value="Juvenil">Juvenil</option>
-                                <option value="Nocturna">Nocturna</option>
-                                <option value="Relajada">Relajada</option>
+                        <div class="col-md-4">
+                            <label asp-for="Vibra" class="form-label fw-semibold">
+                                <i class="bi bi-stars me-1 text-warning"></i>Vibra / Atmósfera
+                            </label>
+                            <select asp-for="Vibra" id="selectVibra" class="form-select form-control-quito">
+                                <option value="Tradicional">Tradicional (Fiestas y Patrimonio)</option>
+                                <option value="Familiar">Familiar (Todo público)</option>
+                                <option value="Bohemio">Bohemio / Cultural</option>
+                                <option value="Juvenil">Juvenil / Contemporáneo</option>
+                                <option value="Nocturno">Nocturno / Vida Urbana</option>
+                                <option value="Vanguardista">Vanguardista / Alternativo</option>
                             </select>
                             <span asp-validation-for="Vibra" class="text-danger small"></span>
                         </div>
 
-                        <div class="col-md-12">
-                            <label asp-for="ImagenUrl" class="form-label fw-semibold text-secondary"></label>
-                            <input asp-for="ImagenUrl" class="form-control form-control-quito" placeholder="https://..." />
-                            <span asp-validation-for="ImagenUrl" class="text-danger small"></span>
+                        <div class="col-md-6">
+                            <label asp-for="FechaInicio" class="form-label fw-semibold text-danger">
+                                <i class="bi bi-clock me-1"></i>Fecha y Hora de Inicio *
+                            </label>
+                            <input asp-for="FechaInicio" type="datetime-local" id="inputFechaInicio" class="form-control form-control-quito" />
+                            <span asp-validation-for="FechaInicio" class="text-danger small"></span>
+                            <small class="text-muted fst-italic" style="font-size: 0.75rem;">Regla: No puede ser en el pasado.</small>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="FechaFin" class="form-label fw-semibold text-danger">
+                                <i class="bi bi-clock-history me-1"></i>Fecha y Hora de Finalización *
+                            </label>
+                            <input asp-for="FechaFin" type="datetime-local" id="inputFechaFin" class="form-control form-control-quito" />
+                            <span asp-validation-for="FechaFin" class="text-danger small"></span>
+                            <small class="text-muted fst-italic" style="font-size: 0.75rem;">Regla: Debe ser posterior a la fecha de inicio.</small>
                         </div>
 
                         <div class="col-md-12">
-                            <label asp-for="Organizador" class="form-label fw-semibold text-secondary"></label>
-                            <input asp-for="Organizador" class="form-control form-control-quito" />
-                            <span asp-validation-for="Organizador" class="text-danger small"></span>
+                            <label asp-for="ImagenUrl" class="form-label fw-semibold">
+                                <i class="bi bi-image me-1"></i>URL del Afiche Oficial
+                            </label>
+                            <input asp-for="ImagenUrl" class="form-control form-control-quito" placeholder="https://ejemplo.com/afiche-evento.jpg" />
+                            <span asp-validation-for="ImagenUrl" class="text-danger small"></span>
                         </div>
                     </div>
 
-                    <hr class="my-4" />
+                    <!-- SECCIÓN 2: CASCADA DE CATEGORÍAS -->
+                    <h6 class="text-uppercase fw-bold text-secondary border-bottom pb-2 mb-3">
+                        <i class="bi bi-diagram-3-fill text-danger me-2"></i>2. Clasificación Cultural (Cascading Dropdowns)
+                    </h6>
+                    <div class="p-3 bg-light rounded border mb-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="CategoriaPrincipalId" class="form-label fw-semibold">
+                                    <i class="bi bi-folder2-open text-primary me-1"></i>Categoría Principal *
+                                </label>
+                                <select asp-for="CategoriaPrincipalId" asp-items="Model.CategoriasPrincipalesList" id="selectCategoriaPrincipal" class="form-select form-control-quito">
+                                    <option value="">-- Seleccione Categoría Principal --</option>
+                                </select>
+                                <span asp-validation-for="CategoriaPrincipalId" class="text-danger small"></span>
+                            </div>
 
-                    <div class="d-flex justify-content-end gap-2">
+                            <div class="col-md-6">
+                                <label asp-for="SubcategoriaId" class="form-label fw-semibold">
+                                    <i class="bi bi-tags-fill text-danger me-1"></i>Subcategoría (Cargada vía AJAX) *
+                                </label>
+                                <select asp-for="SubcategoriaId" asp-items="Model.SubcategoriasList" id="selectSubcategoria" class="form-select form-control-quito" disabled="@(Model.CategoriaPrincipalId > 0 ? null : "disabled")">
+                                    <option value="">-- Seleccione Subcategoría --</option>
+                                </select>
+                                <span asp-validation-for="SubcategoriaId" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECCIÓN 3: CASCADA DE UBICACIÓN GEOGRÁFICA -->
+                    <h6 class="text-uppercase fw-bold text-secondary border-bottom pb-2 mb-3">
+                        <i class="bi bi-geo-alt-fill text-danger me-2"></i>3. Ubicación Territorial (Cascading Dropdowns: Provincia -> Cantón -> Parroquia)
+                    </h6>
+                    <div class="p-3 bg-light rounded border mb-4">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label asp-for="ProvinciaId" class="form-label fw-semibold">Provincia *</label>
+                                <select asp-for="ProvinciaId" asp-items="Model.ProvinciasList" id="selectProvincia" class="form-select form-control-quito">
+                                    <option value="">-- Seleccione Provincia --</option>
+                                </select>
+                                <span asp-validation-for="ProvinciaId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="CantonId" class="form-label fw-semibold">Cantón (Cargado vía AJAX) *</label>
+                                <select asp-for="CantonId" asp-items="Model.CantonesList" id="selectCanton" class="form-select form-control-quito" disabled="@(Model.ProvinciaId > 0 ? null : "disabled")">
+                                    <option value="">-- Seleccione Cantón --</option>
+                                </select>
+                                <span asp-validation-for="CantonId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="ParroquiaId" class="form-label fw-semibold">Parroquia (Cargada vía AJAX) *</label>
+                                <select asp-for="ParroquiaId" asp-items="Model.ParroquiasList" id="selectParroquia" class="form-select form-control-quito" disabled="@(Model.CantonId > 0 ? null : "disabled")">
+                                    <option value="">-- Seleccione Parroquia --</option>
+                                </select>
+                                <span asp-validation-for="ParroquiaId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label asp-for="Direccion" class="form-label fw-semibold">Dirección Específica / Referencia *</label>
+                                <input asp-for="Direccion" class="form-control form-control-quito" placeholder="Ej: Calle García Moreno y Sucre, frente a la Iglesia de la Compañía" />
+                                <span asp-validation-for="Direccion" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECCIÓN 4: ORGANIZADOR Y VALIDACIÓN CRIPTOGRÁFICA DE RUC -->
+                    <h6 class="text-uppercase fw-bold text-secondary border-bottom pb-2 mb-3">
+                        <i class="bi bi-building-check text-success me-2"></i>4. Entidad Organizadora y Validación Estricta de RUC
+                    </h6>
+                    <div class="p-3 bg-light rounded border mb-4">
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label asp-for="OrganizadorId" class="form-label fw-semibold">Seleccionar Organizador Registrado</label>
+                                <select asp-for="OrganizadorId" asp-items="Model.OrganizadoresList" id="selectOrganizador" class="form-select form-control-quito" disabled="@(Model.CrearNuevoOrganizador ? "disabled" : null)">
+                                    <option value="">-- Seleccione Entidad Organizadora --</option>
+                                </select>
+                                <span asp-validation-for="OrganizadorId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-12">
+                                <div class="form-check form-switch mt-2">
+                                    <input class="form-check-input" type="checkbox" asp-for="CrearNuevoOrganizador" id="checkNuevoOrg">
+                                    <label class="form-check-label fw-semibold" for="checkNuevoOrg">
+                                        ¿Registrar un nuevo organizador cultural en este momento?
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Campos de Nuevo Organizador con Validación de RUC -->
+                            <div id="seccionNuevoOrg" class="col-md-12" style="display: @(Model.CrearNuevoOrganizador ? "block" : "none");">
+                                <div class="p-3 bg-white rounded border">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label asp-for="NuevoOrganizadorNombre" class="form-label fw-semibold"></label>
+                                            <input asp-for="NuevoOrganizadorNombre" class="form-control form-control-quito" placeholder="Nombre de la Institución o Colectivo" />
+                                            <span asp-validation-for="NuevoOrganizadorNombre" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label asp-for="NuevoOrganizadorRuc" class="form-label fw-semibold text-danger">
+                                                RUC Ecuatoriano (13 Dígitos) *
+                                            </label>
+                                            <div class="input-group">
+                                                <input asp-for="NuevoOrganizadorRuc" id="inputNuevoRuc" maxlength="13" class="form-control form-control-quito" placeholder="1760003410001" />
+                                                <button class="btn btn-outline-secondary" type="button" id="btnValidarRucAjax">
+                                                    <i class="bi bi-check2-circle me-1"></i> Verificar SRI
+                                                </button>
+                                            </div>
+                                            <div id="rucFeedback" class="small mt-1"></div>
+                                            <span asp-validation-for="NuevoOrganizadorRuc" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="col-md-12">
+                                            <label asp-for="NuevoOrganizadorEmail" class="form-label fw-semibold"></label>
+                                            <input asp-for="NuevoOrganizadorEmail" class="form-control form-control-quito" placeholder="contacto@organizacion.com" />
+                                            <span asp-validation-for="NuevoOrganizadorEmail" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECCIÓN 5: CORE 3 - WIDGET DE PREDICCIÓN PROBABILÍSTICA (Aforo & Vibe) -->
+                    <div class="card border-primary mb-4 shadow-xs">
+                        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-2">
+                            <span class="fw-bold"><i class="bi bi-cpu-fill me-2"></i>Core 3: Motor Probabilístico de Predicción de Aforo & Vibe</span>
+                            <span class="badge bg-light text-primary">Inteligencia Analítica DMQ</span>
+                        </div>
+                        <div class="card-body p-3">
+                            <p class="small text-muted mb-2">
+                                Al seleccionar la Parroquia, Subcategoría y Aforo, el motor de inferencia calcula en tiempo real el porcentaje esperado de ocupación y el riesgo de sobreaforo basado en el histórico de eventos del Municipio de Quito.
+                            </p>
+                            <div id="predictionWidget" class="p-3 bg-light rounded border text-center">
+                                <span class="text-muted"><i class="bi bi-hourglass-split me-1"></i>Esperando selecciones jerárquicas para calcular predicción probabilística...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BOTONES DE ACCIÓN -->
+                    <div class="d-flex justify-content-end gap-3 mt-4">
                         <a asp-action="Index" class="btn btn-outline-secondary px-4">
                             <i class="bi bi-x-circle me-1"></i> Cancelar
                         </a>
-                        <button type="submit" class="btn btn-quito-danger px-4">
-                            <i class="bi bi-check-circle-fill me-1"></i> Guardar Evento
+                        <button type="submit" class="btn btn-rojo-alcaldia px-5 py-2 shadow-sm fs-6">
+                            <i class="bi bi-save-fill me-2"></i> Guardar Evento (Estado: Borrador)
                         </button>
                     </div>
+
                 </form>
             </div>
         </div>
+
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $(document).ready(function () {
+
+            // ==========================================
+            // 1. CASCADING LOCATION: Provincia -> Cantón -> Parroquia
+            // ==========================================
+            $('#selectProvincia').change(function () {
+                var provinciaId = $(this).val();
+                var $canton = $('#selectCanton');
+                var $parroquia = $('#selectParroquia');
+
+                $canton.empty().append('<option value="">-- Cargando cantones... --</option>').prop('disabled', true);
+                $parroquia.empty().append('<option value="">-- Primero seleccione Cantón --</option>').prop('disabled', true);
+
+                if (provinciaId) {
+                    $.getJSON('@Url.Action("GetCantones", "Eventos")', { provinciaId: provinciaId }, function (data) {
+                        $canton.empty().append('<option value="">-- Seleccione Cantón --</option>');
+                        $.each(data, function (i, item) {
+                            $canton.append($('<option>', { value: item.id, text: item.nombre }));
+                        });
+                        $canton.prop('disabled', false);
+                    }).fail(function () {
+                        $canton.empty().append('<option value="">Error al cargar cantones</option>');
+                    });
+                } else {
+                    $canton.empty().append('<option value="">-- Primero seleccione Provincia --</option>');
+                }
+            });
+
+            $('#selectCanton').change(function () {
+                var cantonId = $(this).val();
+                var $parroquia = $('#selectParroquia');
+
+                $parroquia.empty().append('<option value="">-- Cargando parroquias... --</option>').prop('disabled', true);
+
+                if (cantonId) {
+                    $.getJSON('@Url.Action("GetParroquias", "Eventos")', { cantonId: cantonId }, function (data) {
+                        $parroquia.empty().append('<option value="">-- Seleccione Parroquia --</option>');
+                        $.each(data, function (i, item) {
+                            $parroquia.append($('<option>', { value: item.id, text: item.nombre }));
+                        });
+                        $parroquia.prop('disabled', false);
+                    }).fail(function () {
+                        $parroquia.empty().append('<option value="">Error al cargar parroquias</option>');
+                    });
+                } else {
+                    $parroquia.empty().append('<option value="">-- Primero seleccione Cantón --</option>');
+                }
+            });
+
+            // ==========================================
+            // 2. CASCADING CATEGORY: Categoría Principal -> Subcategoría
+            // ==========================================
+            $('#selectCategoriaPrincipal').change(function () {
+                var catId = $(this).val();
+                var $subcat = $('#selectSubcategoria');
+
+                $subcat.empty().append('<option value="">-- Cargando subcategorías... --</option>').prop('disabled', true);
+
+                if (catId) {
+                    $.getJSON('@Url.Action("GetSubcategorias", "Eventos")', { categoriaPrincipalId: catId }, function (data) {
+                        $subcat.empty().append('<option value="">-- Seleccione Subcategoría --</option>');
+                        $.each(data, function (i, item) {
+                            $subcat.append($('<option>', { value: item.id, text: item.nombre }));
+                        });
+                        $subcat.prop('disabled', false);
+                    }).fail(function () {
+                        $subcat.empty().append('<option value="">Error al cargar subcategorías</option>');
+                    });
+                } else {
+                    $subcat.empty().append('<option value="">-- Primero seleccione Categoría Principal --</option>');
+                }
+            });
+
+            // ==========================================
+            // 3. TOGGLE NUEVO ORGANIZADOR & VALIDACIÓN AJAX RUC
+            // ==========================================
+            $('#checkNuevoOrg').change(function () {
+                if ($(this).is(':checked')) {
+                    $('#seccionNuevoOrg').slideDown();
+                    $('#selectOrganizador').val('').prop('disabled', true);
+                } else {
+                    $('#seccionNuevoOrg').slideUp();
+                    $('#selectOrganizador').prop('disabled', false);
+                }
+            });
+
+            $('#btnValidarRucAjax').click(function () {
+                var ruc = $('#inputNuevoRuc').val();
+                var $fb = $('#rucFeedback');
+
+                if (!ruc) {
+                    $fb.html('<span class="text-danger"><i class="bi bi-x-circle"></i> Ingrese un RUC de 13 dígitos.</span>');
+                    return;
+                }
+
+                $fb.html('<span class="text-secondary"><i class="bi bi-arrow-repeat spin"></i> Validando algoritmo oficial...</span>');
+
+                $.getJSON('@Url.Action("ValidarRuc", "Eventos")', { ruc: ruc }, function (res) {
+                    if (res.valido) {
+                        $fb.html('<span class="text-success fw-bold"><i class="bi bi-check-circle-fill"></i> RUC Válido y Verificado con éxito.</span>');
+                    } else {
+                        $fb.html('<span class="text-danger fw-bold"><i class="bi bi-exclamation-triangle-fill"></i> ' + res.mensaje + '</span>');
+                    }
+                });
+            });
+
+            // ==========================================
+            // 4. CORE 3: AJAX PREDICTION WIDGET
+            // ==========================================
+            function triggerPrediction() {
+                var subcatId = $('#selectSubcategoria').val();
+                var parroquiaId = $('#selectParroquia').val();
+                var aforo = $('#inputAforo').val();
+                var fecha = $('#inputFechaInicio').val();
+                var vibra = $('#selectVibra').val();
+
+                if (subcatId && parroquiaId && aforo > 0) {
+                    $('#predictionWidget').html('<div class="text-center py-2"><span class="spinner-border spinner-border-sm text-primary"></span> Consultando modelo probabilístico bayesiano...</div>');
+
+                    $.getJSON('@Url.Action("PredecirAforo", "Eventos")', {
+                        subcategoriaId: subcatId,
+                        parroquiaId: parroquiaId,
+                        aforo: aforo,
+                        fechaHora: fecha,
+                        vibra: vibra
+                    }, function (data) {
+                        var html = '<div class="row align-items-center text-start">' +
+                            '<div class="col-md-4 text-center border-end">' +
+                            '  <h3 class="fw-bold mb-0 text-' + data.colorRiesgo + '">' + data.porcentajeOcupacionEstimado + '%</h3>' +
+                            '  <small class="text-muted">Ocupación Estimada (' + data.asistentesEstimados + ' personas)</small><br/>' +
+                            '  <span class="badge bg-' + data.colorRiesgo + ' mt-1">' + data.nivelRiesgo + '</span>' +
+                            '</div>' +
+                            '<div class="col-md-8">' +
+                            '  <h6 class="fw-bold text-dark mb-1"><i class="bi bi-stars text-warning me-1"></i>Compatibilidad Vibe: ' + data.vibeMatchScore + '%</h6>' +
+                            '  <ul class="small text-secondary mb-0 ps-3">';
+
+                        $.each(data.factoresAnalizados, function (i, f) {
+                            html += '<li>' + f + '</li>';
+                        });
+
+                        html += '  </ul>' +
+                            '</div>' +
+                            '</div>';
+
+                        $('#predictionWidget').html(html);
+                    });
+                }
+            }
+
+            $('#selectSubcategoria, #selectParroquia, #inputAforo, #inputFechaInicio, #selectVibra').on('change', triggerPrediction);
+
+        });
+    </script>
 }
