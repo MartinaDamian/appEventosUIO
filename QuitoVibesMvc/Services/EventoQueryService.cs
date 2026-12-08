@@ -62,11 +62,19 @@ namespace QuitoVibesMvc.Services
         }
 
         public async Task<PagedResult<EventoResumenDto>> ListarPublicosAsync(
-            string? search, int? categoriaId, int? parroquiaId, int pagina, int tamano)
+            string? search, int? categoriaId, int? parroquiaId, int pagina, int tamano, string? estado = null)
         {
-            var (items, total) = await _uow.Eventos.BuscarAsync(new EventoFiltro(
-                search, categoriaId, parroquiaId, SoloPublicados: true, Desde: DateTime.Now,
-                Ascendente: true, Pagina: pagina, Tamano: tamano));
+            var verConcluidos = string.Equals(estado, "Concluido", StringComparison.OrdinalIgnoreCase);
+
+            var filtro = verConcluidos
+                ? new EventoFiltro(
+                    search, categoriaId, parroquiaId, Estado: EstadoEvento.Concluido,
+                    Ascendente: false, Pagina: pagina, Tamano: tamano)
+                : new EventoFiltro(
+                    search, categoriaId, parroquiaId, SoloPublicados: true, Desde: DateTime.Now,
+                    Ascendente: true, Pagina: pagina, Tamano: tamano);
+
+            var (items, total) = await _uow.Eventos.BuscarAsync(filtro);
 
             return new PagedResult<EventoResumenDto>
             {
@@ -80,7 +88,7 @@ namespace QuitoVibesMvc.Services
         public async Task<EventoDetalleDto?> ObtenerPublicoAsync(int id)
         {
             var e = await _uow.Eventos.ObtenerConDetalleAsync(id);
-            if (e == null || e.Estado != EstadoEvento.Publicado) return null;
+            if (e == null || (e.Estado != EstadoEvento.Publicado && e.Estado != EstadoEvento.Concluido)) return null;
 
             var pred = await _prediccion.PredecirAforoYVibraAsync(
                 e.SubcategoriaId, e.ParroquiaId, e.Aforo, e.FechaInicio, e.Vibra);

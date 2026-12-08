@@ -15,12 +15,21 @@ namespace QuitoVibesMvc.Repositories
 
         public async Task AddCheckInAsync(CheckIn checkIn) => await _ctx.CheckIns.AddAsync(checkIn);
 
+        public Task<CheckIn?> ObtenerCheckInPorQrAsync(string codigoQr) =>
+            _ctx.CheckIns
+                .Include(c => c.User)
+                .Include(c => c.Evento)
+                .Include(c => c.Squad)
+                .FirstOrDefaultAsync(c => c.CodigoQr == codigoQr);
+
         public Task<List<CheckIn>> CheckInsDeEventoAsync(int eventoId) =>
             _ctx.CheckIns.AsNoTracking().Include(c => c.User)
                 .Where(c => c.EventoId == eventoId).ToListAsync();
 
         public Task<List<CheckIn>> CheckInsDeUsuarioAsync(int userId) =>
-            _ctx.CheckIns.AsNoTracking().Include(c => c.Evento).Include(c => c.Squad)
+            _ctx.CheckIns.AsNoTracking()
+                .Include(c => c.Evento).ThenInclude(e => e.Parroquia).ThenInclude(p => p.Canton)
+                .Include(c => c.Squad)
                 .Where(c => c.UserId == userId)
                 .OrderByDescending(c => c.FechaHoraCheckIn).ToListAsync();
 

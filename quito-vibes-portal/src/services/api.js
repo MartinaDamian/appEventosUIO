@@ -68,12 +68,13 @@ export const api = {
       body: JSON.stringify({ username, password })
     }),
 
-  // Cartelera pública
-  getEventos: ({ search = '', categoriaId = '', parroquiaId = '', pagina = 1, tamano = 12 } = {}) => {
+  // Cartelera pública (próximos publicados o archivo de concluidos)
+  getEventos: ({ search = '', categoriaId = '', parroquiaId = '', estado = '', pagina = 1, tamano = 12 } = {}) => {
     const params = new URLSearchParams();
     if (search.trim()) params.set('search', search.trim());
     if (categoriaId) params.set('categoriaId', categoriaId);
     if (parroquiaId) params.set('parroquiaId', parroquiaId);
+    if (estado) params.set('estado', estado);
     params.set('pagina', String(pagina));
     params.set('tamano', String(tamano));
     return request(`/api/v1/eventos?${params.toString()}`);
@@ -95,6 +96,11 @@ export const api = {
     }),
 
   getMisCheckIns: () => request('/api/v1/checkins/mios'),
+  validarQr: (codigoQr) =>
+    request('/api/v1/checkins/validar-qr', {
+      method: 'POST',
+      body: JSON.stringify({ codigoQr })
+    }),
   getRecomendaciones: (limite = 6) => request(`/api/v1/me/recomendaciones?limite=${limite}`),
   getGrafo: () => request('/api/v1/me/grafo'),
   getRecomendacionesSquad: (squadId) => request(`/api/v1/me/squads/${squadId}/recomendaciones`)

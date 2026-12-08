@@ -71,15 +71,15 @@ namespace QuitoVibesMvc.Controllers.Api
 
         public EventosApiController(IEventoQueryService consultas) => _consultas = consultas;
 
-        /// <summary>Cartelera pública: eventos publicados y vigentes, con filtros y paginación.</summary>
+        /// <summary>Cartelera pública: eventos publicados (vigentes) o concluidos (archivo histórico), con filtros y paginación.</summary>
         [HttpGet]
         public async Task<ActionResult<PagedResult<EventoResumenDto>>> Listar(
             [FromQuery] string? search, [FromQuery] int? categoriaId, [FromQuery] int? parroquiaId,
-            [FromQuery] int pagina = 1, [FromQuery] int tamano = 12)
+            [FromQuery] string? estado = null, [FromQuery] int pagina = 1, [FromQuery] int tamano = 12)
         {
             tamano = Math.Clamp(tamano, 1, 50);
             pagina = Math.Max(pagina, 1);
-            return Ok(await _consultas.ListarPublicosAsync(search, categoriaId, parroquiaId, pagina, tamano));
+            return Ok(await _consultas.ListarPublicosAsync(search, categoriaId, parroquiaId, pagina, tamano, estado));
         }
 
         /// <summary>Detalle de un evento publicado, incluida la predicción de aforo y vibra (Core 3).</summary>
@@ -122,7 +122,7 @@ namespace QuitoVibesMvc.Controllers.Api
 
         public CheckInsApiController(ICheckInService checkIns) => _checkIns = checkIns;
 
-        /// <summary>Registra asistencia y refuerza el grafo social con quienes coincidieron (Cores 1 y 2).</summary>
+        /// <summary>Registra al ciudadano antes del inicio del evento, genera su pase QR único y refuerza el grafo social.</summary>
         [HttpPost]
         public async Task<ActionResult<CheckInResultDto>> Crear(CheckInRequest request)
         {
@@ -132,6 +132,13 @@ namespace QuitoVibesMvc.Controllers.Api
 
         [HttpGet("mios")]
         public async Task<ActionResult<List<CheckInDto>>> Mios() => Ok(await _checkIns.MisCheckInsAsync(UserId));
+
+        /// <summary>Valida un pase QR en la puerta del evento y bloquea ingresos duplicados.</summary>
+        [HttpPost("validar-qr")]
+        public async Task<ActionResult<ValidarQrResponse>> ValidarQr(ValidarQrRequest request)
+        {
+            return Ok(await _checkIns.ValidarQrAsync(request.CodigoQr));
+        }
     }
 
     [Route("api/v1/me")]

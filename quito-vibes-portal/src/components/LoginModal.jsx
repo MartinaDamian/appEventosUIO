@@ -31,8 +31,11 @@ export default function LoginModal({ onClose, onSuccess }) {
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-box small" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>Iniciar sesión (JWT)</h2>
-          <button type="button" className="modal-close" onClick={onClose} aria-label="Cerrar">×</button>
+          <div className="sheet-handle" />
+          <div className="modal-header-row">
+            <h2>Iniciar sesión</h2>
+            <button type="button" className="modal-close" onClick={onClose} aria-label="Cerrar">×</button>
+          </div>
         </div>
 
         <div className="modal-body">

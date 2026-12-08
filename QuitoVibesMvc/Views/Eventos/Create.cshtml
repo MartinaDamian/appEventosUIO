@@ -14,7 +14,7 @@
                     <i class="bi bi-file-earmark-plus me-2"></i>Registrar Evento en la Agenda Cultural
                 </h2>
                 <small class="text-muted">
-                    Formulario oficial de ingreso con integridad relacional en cascada y validación criptográfica de RUC.
+                    Formulario oficial de registro para la agenda cultural del Distrito Metropolitano de Quito.
                 </small>
             </div>
             <a asp-action="Index" class="btn btn-outline-secondary">
@@ -25,7 +25,7 @@
         <div class="card card-quito shadow-sm mb-4">
             <div class="card-header card-quito-header py-3">
                 <h5 class="mb-0 text-white fw-bold">
-                    <i class="bi bi-shield-check me-2 text-warning"></i>Datos Generales y Relacionales del Evento
+                    <i class="bi bi-shield-check me-2 text-warning"></i>Datos del Evento
                 </h5>
             </div>
             <div class="card-body p-4">
@@ -118,7 +118,7 @@
 
                     <!-- SECCIÓN 2: CASCADA DE CATEGORÍAS -->
                     <h6 class="text-uppercase fw-bold text-secondary border-bottom pb-2 mb-3">
-                        <i class="bi bi-diagram-3-fill text-danger me-2"></i>2. Clasificación Cultural (Cascading Dropdowns)
+                        <i class="bi bi-diagram-3-fill text-danger me-2"></i>2. Clasificación Cultural
                     </h6>
                     <div class="p-3 bg-light rounded border mb-4">
                         <div class="row g-3">
@@ -134,7 +134,7 @@
 
                             <div class="col-md-6">
                                 <label asp-for="SubcategoriaId" class="form-label fw-semibold">
-                                    <i class="bi bi-tags-fill text-danger me-1"></i>Subcategoría (Cargada vía AJAX) *
+                                    <i class="bi bi-tags-fill text-danger me-1"></i>Subcategoría *
                                 </label>
                                 <select asp-for="SubcategoriaId" asp-items="Model.SubcategoriasList" id="selectSubcategoria" class="form-select form-control-quito" disabled="@(Model.CategoriaPrincipalId > 0 ? null : "disabled")">
                                     <option value="">-- Seleccione Subcategoría --</option>
@@ -146,7 +146,7 @@
 
                     <!-- SECCIÓN 3: CASCADA DE UBICACIÓN GEOGRÁFICA -->
                     <h6 class="text-uppercase fw-bold text-secondary border-bottom pb-2 mb-3">
-                        <i class="bi bi-geo-alt-fill text-danger me-2"></i>3. Ubicación Territorial (Cascading Dropdowns: Provincia -> Cantón -> Parroquia)
+                        <i class="bi bi-geo-alt-fill text-danger me-2"></i>3. Ubicación Territorial
                     </h6>
                     <div class="p-3 bg-light rounded border mb-4">
                         <div class="row g-3">
@@ -159,7 +159,7 @@
                             </div>
 
                             <div class="col-md-4">
-                                <label asp-for="CantonId" class="form-label fw-semibold">Cantón (Cargado vía AJAX) *</label>
+                                <label asp-for="CantonId" class="form-label fw-semibold">Cantón *</label>
                                 <select asp-for="CantonId" asp-items="Model.CantonesList" id="selectCanton" class="form-select form-control-quito" disabled="@(Model.ProvinciaId > 0 ? null : "disabled")">
                                     <option value="">-- Seleccione Cantón --</option>
                                 </select>
@@ -167,7 +167,7 @@
                             </div>
 
                             <div class="col-md-4">
-                                <label asp-for="ParroquiaId" class="form-label fw-semibold">Parroquia (Cargada vía AJAX) *</label>
+                                <label asp-for="ParroquiaId" class="form-label fw-semibold">Parroquia *</label>
                                 <select asp-for="ParroquiaId" asp-items="Model.ParroquiasList" id="selectParroquia" class="form-select form-control-quito" disabled="@(Model.CantonId > 0 ? null : "disabled")">
                                     <option value="">-- Seleccione Parroquia --</option>
                                 </select>
@@ -182,9 +182,9 @@
                         </div>
                     </div>
 
-                    <!-- SECCIÓN 4: ORGANIZADOR Y VALIDACIÓN CRIPTOGRÁFICA DE RUC -->
+                    <!-- SECCIÓN 4: ORGANIZADOR -->
                     <h6 class="text-uppercase fw-bold text-secondary border-bottom pb-2 mb-3">
-                        <i class="bi bi-building-check text-success me-2"></i>4. Entidad Organizadora y Validación Estricta de RUC
+                        <i class="bi bi-building-check text-success me-2"></i>4. Entidad Organizadora
                     </h6>
                     <div class="p-3 bg-light rounded border mb-4">
                         <div class="row g-3">
@@ -243,7 +243,7 @@
                     <!-- SECCIÓN 5: CORE 3 - WIDGET DE PREDICCIÓN PROBABILÍSTICA (Aforo & Vibe) -->
                     <div class="card border-primary mb-4 shadow-xs">
                         <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-2">
-                            <span class="fw-bold"><i class="bi bi-cpu-fill me-2"></i>Core 3: Motor Probabilístico de Predicción de Aforo & Vibe</span>
+                            <span class="fw-bold"><i class="bi bi-cpu-fill me-2"></i>Motor Probabilístico de Predicción de Aforo & Vibe</span>
                             <span class="badge bg-light text-primary">Inteligencia Analítica DMQ</span>
                         </div>
                         <div class="card-body p-3">
@@ -251,7 +251,7 @@
                                 Al seleccionar la Parroquia, Subcategoría y Aforo, el motor de inferencia calcula en tiempo real el porcentaje esperado de ocupación y el riesgo de sobreaforo basado en el histórico de eventos del Municipio de Quito.
                             </p>
                             <div id="predictionWidget" class="p-3 bg-light rounded border text-center">
-                                <span class="text-muted"><i class="bi bi-hourglass-split me-1"></i>Esperando selecciones jerárquicas para calcular predicción probabilística...</span>
+                                <span class="text-muted"><i class="bi bi-hourglass-split me-1"></i>Selecciona parroquia, subcategoría y aforo para calcular la ocupación estimada...</span>
                             </div>
                         </div>
                     </div>
@@ -262,7 +262,7 @@
                             <i class="bi bi-x-circle me-1"></i> Cancelar
                         </a>
                         <button type="submit" class="btn btn-rojo-alcaldia px-5 py-2 shadow-sm fs-6">
-                            <i class="bi bi-save-fill me-2"></i> Guardar Evento (Estado: Borrador)
+                            <i class="bi bi-save-fill me-2"></i> Guardar Evento
                         </button>
                     </div>
 

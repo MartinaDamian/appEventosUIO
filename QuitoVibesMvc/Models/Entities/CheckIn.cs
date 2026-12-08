@@ -4,9 +4,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace QuitoVibesMvc.Models.Entities
 {
     /// <summary>
-    /// Core 1: Collaborative Filtering Engine.
-    /// Tabla de unión que registra los Check-Ins vinculando al Usuario,
-    /// al Evento cultural y al Squad (grupo de amigos) con el que asistió.
+    /// Registro previo y validación de asistencia (Check-In) vinculado al Usuario,
+    /// al Evento cultural y al Squad. Emite un código QR único verificable en puerta.
     /// </summary>
     public class CheckIn
     {
@@ -25,9 +24,7 @@ namespace QuitoVibesMvc.Models.Entities
         [ForeignKey(nameof(EventoId))]
         public virtual EventoCultural Evento { get; set; } = null!;
 
-        /// <summary>
-        /// Squad (grupo) con el que el usuario asistió (opcional si asistió solo).
-        /// </summary>
+        /// <summary>Squad (grupo) con el que el usuario asistirá (opcional).</summary>
         public int? SquadId { get; set; }
 
         [ForeignKey(nameof(SquadId))]
@@ -36,9 +33,21 @@ namespace QuitoVibesMvc.Models.Entities
         public DateTime FechaHoraCheckIn { get; set; } = DateTime.Now;
 
         [Range(1, 5)]
-        public int? CalificacionVibe { get; set; } // 1 a 5 estrellas
+        public int? CalificacionVibe { get; set; }
 
         [StringLength(300)]
         public string? Comentario { get; set; }
+
+        /// <summary>Código único del pase QR generado al registrarse antes del evento.</summary>
+        [Required]
+        [StringLength(40)]
+        public string CodigoQr { get; set; } = string.Empty;
+
+        /// <summary>Confirmado (registro previo con QR activo) | Validado (escaneado en puerta).</summary>
+        [Required]
+        [StringLength(20)]
+        public string EstadoRegistro { get; set; } = "Confirmado";
+
+        public DateTime? FechaValidacionQr { get; set; }
     }
 }

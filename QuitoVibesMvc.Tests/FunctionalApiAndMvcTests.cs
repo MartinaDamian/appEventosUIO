@@ -83,6 +83,14 @@ namespace QuitoVibesMvc.Tests
             var provincias = await client.GetFromJsonAsync<List<DropdownItemDto>>("/api/v1/catalogos/provincias", JsonOpts);
             Assert.NotNull(provincias);
             Assert.Contains(provincias!, p => p.Nombre == "Pichincha");
+
+            // Archivo histórico de eventos concluidos (Fiestas de Quito)
+            var concluidos = await client.GetFromJsonAsync<PagedResult<EventoResumenDto>>("/api/v1/eventos?estado=Concluido", JsonOpts);
+            Assert.NotNull(concluidos);
+            Assert.True(concluidos!.Total >= 4);
+            Assert.All(concluidos.Items, e => Assert.Equal("Concluido", e.Estado));
+            var detalleConcluido = await client.GetAsync($"/api/v1/eventos/{concluidos.Items[0].Id}");
+            Assert.Equal(HttpStatusCode.OK, detalleConcluido.StatusCode);
         }
 
         // ---------- PRUEBA FUNCIONAL 2: Check-In + Recálculo de Grafo Social (Core 2) + Recomendaciones (Core 1) ----------
@@ -125,8 +133,32 @@ namespace QuitoVibesMvc.Tests
             var checkInResult = await checkInResp.Content.ReadFromJsonAsync<CheckInResultDto>(JsonOpts);
             Assert.NotNull(checkInResult);
             Assert.Contains(checkInResult!.Coincidencias, c => c.UsuarioId == loginUsuario.Usuario.Id && c.PesoAfinidad == 15.0);
+            Assert.StartsWith("QV-", checkInResult.CodigoQr);
+            Assert.Equal("Confirmado", checkInResult.EstadoRegistro);
 
-            // 3. Check-in duplicado debe ser rechazado (HTTP 400)
+            // 2b. Validación del pase QR en puerta: primer escaneo autoriza, segundo bloquea duplicado, código falso rechaza
+            var validacionOkResp = await clientAmigo.PostAsJsonAsync("/api/v1/checkins/validar-qr",
+                new ValidarQrRequest { CodigoQr = checkInResult.CodigoQr });
+            Assert.Equal(HttpStatusCode.OK, validacionOkResp.StatusCode);
+            var validacionOk = await validacionOkResp.Content.ReadFromJsonAsync<ValidarQrResponse>(JsonOpts);
+            Assert.NotNull(validacionOk);
+            Assert.True(validacionOk!.Valido);
+            Assert.Equal("Validado", validacionOk.Estado);
+            Assert.NotNull(validacionOk.FechaValidacion);
+
+            var validacionDupResp = await clientAmigo.PostAsJsonAsync("/api/v1/checkins/validar-qr",
+                new ValidarQrRequest { CodigoQr = checkInResult.CodigoQr });
+            var validacionDup = await validacionDupResp.Content.ReadFromJsonAsync<ValidarQrResponse>(JsonOpts);
+            Assert.False(validacionDup!.Valido);
+            Assert.Equal("YaValidado", validacionDup.Estado);
+
+            var validacionFalsaResp = await clientAmigo.PostAsJsonAsync("/api/v1/checkins/validar-qr",
+                new ValidarQrRequest { CodigoQr = "QV-9999-9999-NOEXISTE" });
+            var validacionFalsa = await validacionFalsaResp.Content.ReadFromJsonAsync<ValidarQrResponse>(JsonOpts);
+            Assert.False(validacionFalsa!.Valido);
+            Assert.Equal("Invalido", validacionFalsa.Estado);
+
+            // 3. Registro duplicado debe ser rechazado (HTTP 400)
             var dupResp = await clientAmigo.PostAsJsonAsync("/api/v1/checkins", new CheckInRequest { EventoId = 2 });
             Assert.Equal(HttpStatusCode.BadRequest, dupResp.StatusCode);
 

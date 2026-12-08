@@ -19,6 +19,7 @@ namespace QuitoVibesMvc.Controllers
         private readonly ICatalogoService _catalogos;
         private readonly IRucValidationService _ruc;
         private readonly IPredictionService _prediccion;
+        private readonly ICheckInService _checkIns;
         private readonly ILogger<EventosController> _logger;
 
         public EventosController(
@@ -28,6 +29,7 @@ namespace QuitoVibesMvc.Controllers
             ICatalogoService catalogos,
             IRucValidationService ruc,
             IPredictionService prediccion,
+            ICheckInService checkIns,
             ILogger<EventosController> logger)
         {
             _consultas = consultas;
@@ -36,6 +38,7 @@ namespace QuitoVibesMvc.Controllers
             _catalogos = catalogos;
             _ruc = ruc;
             _prediccion = prediccion;
+            _checkIns = checkIns;
             _logger = logger;
         }
 
@@ -184,6 +187,15 @@ namespace QuitoVibesMvc.Controllers
                 subcategoriaId, parroquiaId, aforo, fechaHora ?? DateTime.Now.AddDays(7),
                 string.IsNullOrWhiteSpace(vibra) ? "Tradicional" : vibra);
             return Json(prediccion);
+        }
+
+        // ---------- Control de acceso: validación de pase QR en puerta ----------
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ValidarQr(string codigoQr)
+        {
+            var resultado = await _checkIns.ValidarQrAsync(codigoQr);
+            return Json(resultado);
         }
     }
 }

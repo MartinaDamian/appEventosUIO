@@ -75,6 +75,34 @@
     </div>
 </div>
 
+<!-- Control de Acceso por Pase QR en Puerta -->
+<div class="card card-quito mb-4 shadow-sm border-0">
+    <div class="card-body p-3">
+        <div class="row g-2 align-items-center">
+            <div class="col-lg-4">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-primary p-2"><i class="bi bi-qr-code-scan fs-5"></i></span>
+                    <div>
+                        <h6 class="fw-bold mb-0 text-dark">Control de Acceso QR en Puerta</h6>
+                        <small class="text-muted">Escanea o ingresa el código del asistente para validar el ingreso.</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <form id="formValidarQr" class="d-flex gap-2">
+                    @Html.AntiForgeryToken()
+                    <input type="text" id="inputCodigoQr" name="codigoQr" class="form-control font-monospace"
+                           placeholder="Ej. QV-0001-0003-XXXXXXXX" autocomplete="off" />
+                    <button type="submit" id="btnValidarQr" class="btn btn-rojo-alcaldia px-4 text-nowrap">
+                        <i class="bi bi-check2-circle me-1"></i> Validar QR
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div id="resultadoQrBox" class="mt-3 d-none"></div>
+    </div>
+</div>
+
 <!-- Filtros de Búsqueda -->
 <div class="card card-quito mb-4">
     <div class="card-body p-3">
@@ -231,3 +259,76 @@
         </tbody>
     </table>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById('formValidarQr');
+            const input = document.getElementById('inputCodigoQr');
+            const btn = document.getElementById('btnValidarQr');
+            const box = document.getElementById('resultadoQrBox');
+            if (!form) return;
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const codigo = input.value.trim();
+                if (!codigo) {
+                    input.focus();
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Validando...';
+                box.className = 'mt-3 d-none';
+
+                try {
+                    const token = form.querySelector('input[name="__RequestVerificationToken"]').value;
+                    const body = new URLSearchParams({ codigoQr: codigo });
+                    const resp = await fetch('@Url.Action("ValidarQr", "Eventos")', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': token
+                        },
+                        body: body.toString()
+                    });
+                    const data = await resp.json();
+
+                    let alertClass = 'alert-danger';
+                    let icon = 'bi-x-octagon-fill';
+                    if (data.valido) {
+                        alertClass = 'alert-success';
+                        icon = 'bi-check-circle-fill';
+                    } else if (data.estado === 'YaValidado') {
+                        alertClass = 'alert-warning';
+                        icon = 'bi-exclamation-triangle-fill';
+                    }
+
+                    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+                    const detalles = [];
+                    if (data.asistente) detalles.push(`<strong>Asistente:</strong> ${esc(data.asistente)}`);
+                    if (data.eventoTitulo) detalles.push(`<strong>Evento:</strong> ${esc(data.eventoTitulo)}`);
+                    if (data.squad) detalles.push(`<strong>Squad:</strong> ${esc(data.squad)}`);
+                    if (data.codigoQr) detalles.push(`<strong>Código:</strong> <code>${esc(data.codigoQr)}</code>`);
+
+                    box.className = `alert ${alertClass} mt-3 mb-0 py-2 px-3`;
+                    box.innerHTML = `
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi ${icon} fs-5 mt-1"></i>
+                            <div>
+                                <div class="fw-bold">${esc(data.mensaje)}</div>
+                                ${detalles.length ? `<div class="small mt-1">${detalles.join(' &middot; ')}</div>` : ''}
+                            </div>
+                        </div>`;
+                    if (data.valido) input.select();
+                } catch (err) {
+                    box.className = 'alert alert-danger mt-3 mb-0 py-2 px-3';
+                    box.textContent = 'No se pudo contactar con el servidor de validación. Intenta nuevamente.';
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Validar QR';
+                }
+            });
+        })();
+    </script>
+}

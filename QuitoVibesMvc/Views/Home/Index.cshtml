@@ -39,7 +39,7 @@
     <div class="card card-quito border-primary mb-5 shadow-sm">
         <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center">
             <h5 class="mb-0 fw-bold">
-                <i class="bi bi-stars text-warning me-2"></i>Core 1: Recomendado para tu Squad (@Model.NombreUsuario)
+                <i class="bi bi-stars text-warning me-2"></i>Recomendado para tu Squad (@Model.NombreUsuario)
             </h5>
             <span class="badge bg-light text-primary">Collaborative Filtering Engine</span>
         </div>
@@ -121,68 +121,5 @@
                 </div>
             </div>
         }
-    </div>
-</div>
-
-<!-- TARJETAS DE ESPECIFICACIONES ARQUITECTÓNICAS (Etapa 2) -->
-<h4 class="titulo-seccion mb-3">
-    <i class="bi bi-layers-fill me-2"></i>Arquitectura y Motores Implementados (Etapa 2)
-</h4>
-
-<div class="row g-4 mb-5">
-    <div class="col-md-6 col-lg-3">
-        <div class="card card-quito h-100 p-3">
-            <div class="card-body text-center">
-                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 55px; height: 55px;">
-                    <i class="bi bi-diagram-3 fs-3"></i>
-                </div>
-                <h6 class="fw-bold text-dark mb-2">Cascading Dropdowns</h6>
-                <p class="text-secondary small mb-0">
-                    Cascadas AJAX estrictas: <code>Provincia &rarr; Cantón &rarr; Parroquia</code> y <code>Categoría &rarr; Subcategoría</code> sin campos de texto libre para datos relacionados.
-                </p>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-6 col-lg-3">
-        <div class="card card-quito h-100 p-3" style="border-top: 3px solid var(--rojo-alcaldia);">
-            <div class="card-body text-center">
-                <div class="bg-danger text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 55px; height: 55px;">
-                    <i class="bi bi-shield-check fs-3"></i>
-                </div>
-                <h6 class="fw-bold text-dark mb-2">Validaciones Backend C#</h6>
-                <p class="text-secondary small mb-0">
-                    Reglas estrictas antes de SaveChanges: Aforo &gt; 0, Fechas futuras coherentes y validación matemática de RUC oficial ecuatoriano (SRI).
-                </p>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-6 col-lg-3">
-        <div class="card card-quito h-100 p-3">
-            <div class="card-body text-center">
-                <div class="bg-warning text-dark rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 55px; height: 55px;">
-                    <i class="bi bi-arrow-repeat fs-3"></i>
-                </div>
-                <h6 class="fw-bold text-dark mb-2">Máquina de Estados (FSM)</h6>
-                <p class="text-secondary small mb-0">
-                    Trazabilidad formal: <code>Borrador &rarr; PendienteRevisión &rarr; Publicado &rarr; Concluido</code>, bloqueando transiciones ilegales.
-                </p>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-6 col-lg-3">
-        <div class="card card-quito h-100 p-3">
-            <div class="card-body text-center">
-                <div class="bg-dark text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 55px; height: 55px;">
-                    <i class="bi bi-cpu fs-3"></i>
-                </div>
-                <h6 class="fw-bold text-dark mb-2">4 Cores del Sistema</h6>
-                <p class="text-secondary small mb-0">
-                    Filtering colaborativo con Squads, Grafo Social con aristas ponderadas, Modelado Probabilístico de Aforo/Vibe y Máquina de Estados.
-                </p>
-            </div>
-        </div>
     </div>
 </div>

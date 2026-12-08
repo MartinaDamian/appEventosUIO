@@ -223,13 +223,17 @@ namespace QuitoVibesMvc.Data
             {
                 var parroquiaCentro = context.Parroquias.First(p => p.Nombre == "Centro Histórico");
                 var parroquiaMariscal = context.Parroquias.First(p => p.Nombre == "La Mariscal (Mariscal Sucre)");
+                var parroquiaInaquito = context.Parroquias.First(p => p.Nombre.StartsWith("Iñaquito"));
                 var parroquiaFloresta = context.Parroquias.First(p => p.Nombre == "La Floresta");
                 var parroquiaCumbaya = context.Parroquias.First(p => p.Nombre == "Cumbayá");
 
                 var subcatSerenata = context.Subcategorias.First(s => s.Nombre.Contains("Serenata"));
+                var subcatDesfiles = context.Subcategorias.First(s => s.Nombre.Contains("Desfiles"));
                 var subcatSinfonica = context.Subcategorias.First(s => s.Nombre.Contains("Sinfónicas"));
+                var subcatBandas = context.Subcategorias.First(s => s.Nombre.Contains("Bandas de Pueblo"));
                 var subcatTeatro = context.Subcategorias.First(s => s.Nombre.Contains("Teatro de Sombras"));
                 var subcatRock = context.Subcategorias.First(s => s.Nombre.Contains("Rock / Indie"));
+                var subcatHuecas = context.Subcategorias.First(s => s.Nombre.Contains("Huecas"));
 
                 var orgMunicipio = context.Organizadores.First(o => o.Ruc == "1760003410001");
                 var orgTeatro = context.Organizadores.First(o => o.Ruc == "1790016919001");
@@ -334,10 +338,79 @@ namespace QuitoVibesMvc.Data
                         Vibra = "Familiar",
                         Direccion = "Calle Galavis y Av. Coruña, La Floresta",
                         ParroquiaId = parroquiaFloresta.Id,
-                        SubcategoriaId = context.Subcategorias.First(s => s.Nombre.Contains("Huecas")).Id,
+                        SubcategoriaId = subcatHuecas.Id,
                         OrganizadorId = orgSanMarcos.Id,
                         Estado = EstadoEvento.Publicado,
                         FechaCreacion = DateTime.Now.AddDays(-1)
+                    },
+                    // Eventos concluidos recientes — Fiestas de Quito
+                    new EventoCultural
+                    {
+                        Titulo = "Desfile de la Confraternidad Quiteña Norte — Fiestas de Quito",
+                        Descripcion = "Celebración oficial por la Fundación de Quito con comparsas barriales, carros alegóricos, bandas de pueblo y danzas patrimoniales en la Av. de los Shyris.",
+                        Aforo = 8000,
+                        FechaInicio = DateTime.Now.AddDays(-2).Date.AddHours(10),
+                        FechaFin = DateTime.Now.AddDays(-2).Date.AddHours(15),
+                        Precio = 0.00m,
+                        ImagenUrl = "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=800",
+                        Vibra = "Tradicional",
+                        Direccion = "Av. de los Shyris y Naciones Unidas, Tribuna Norte",
+                        ParroquiaId = parroquiaInaquito.Id,
+                        SubcategoriaId = subcatDesfiles.Id,
+                        OrganizadorId = orgMunicipio.Id,
+                        Estado = EstadoEvento.Concluido,
+                        FechaCreacion = DateTime.Now.AddDays(-15)
+                    },
+                    new EventoCultural
+                    {
+                        Titulo = "Noche de Plazas y Concierto de Fiestas de Quito — Casa de la Cultura",
+                        Descripcion = "Velada musical en la Casa de la Cultura Ecuatoriana con tríos, pasillos, bandas de pueblo y artistas invitados en homenaje a las Fiestas de Quito.",
+                        Aforo = 4500,
+                        FechaInicio = DateTime.Now.AddDays(-3).Date.AddHours(18),
+                        FechaFin = DateTime.Now.AddDays(-3).Date.AddHours(23),
+                        Precio = 0.00m,
+                        ImagenUrl = "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=800",
+                        Vibra = "Tradicional",
+                        Direccion = "Av. 6 de Diciembre y Patria, Ágora Casa de la Cultura",
+                        ParroquiaId = parroquiaMariscal.Id,
+                        SubcategoriaId = subcatBandas.Id,
+                        OrganizadorId = orgMunicipio.Id,
+                        Estado = EstadoEvento.Concluido,
+                        FechaCreacion = DateTime.Now.AddDays(-18)
+                    },
+                    new EventoCultural
+                    {
+                        Titulo = "Quitofest — Edición Especial Fiestas de Quito",
+                        Descripcion = "Festival internacional de música independiente que reunió a bandas ecuatorianas y latinoamericanas durante las festividades capitalinas.",
+                        Aforo = 6000,
+                        FechaInicio = DateTime.Now.AddDays(-4).Date.AddHours(14),
+                        FechaFin = DateTime.Now.AddDays(-4).Date.AddHours(22),
+                        Precio = 0.00m,
+                        ImagenUrl = "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=800",
+                        Vibra = "Juvenil",
+                        Direccion = "Parque Bicentenario, Explanada Principal",
+                        ParroquiaId = parroquiaInaquito.Id,
+                        SubcategoriaId = subcatRock.Id,
+                        OrganizadorId = orgMunicipio.Id,
+                        Estado = EstadoEvento.Concluido,
+                        FechaCreacion = DateTime.Now.AddDays(-20)
+                    },
+                    new EventoCultural
+                    {
+                        Titulo = "Campeonato de Cuarenta y Canelazos en La Ronda — Cierre Fiestas de Quito",
+                        Descripcion = "Cierre tradicional de las Fiestas de Quito con torneo barrial de 40, canelazos, empanadas de viento y serenata con guitarras en la histórica calle La Ronda.",
+                        Aforo = 350,
+                        FechaInicio = DateTime.Now.AddDays(-1).Date.AddHours(17),
+                        FechaFin = DateTime.Now.AddDays(-1).Date.AddHours(22),
+                        Precio = 0.00m,
+                        ImagenUrl = "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=800",
+                        Vibra = "Bohemio",
+                        Direccion = "Calle Juan de Dios Morales — La Ronda",
+                        ParroquiaId = parroquiaCentro.Id,
+                        SubcategoriaId = subcatHuecas.Id,
+                        OrganizadorId = orgSanMarcos.Id,
+                        Estado = EstadoEvento.Concluido,
+                        FechaCreacion = DateTime.Now.AddDays(-12)
                     }
                 };
 
@@ -399,7 +472,9 @@ namespace QuitoVibesMvc.Data
                     SquadId = squad.Id,
                     FechaHoraCheckIn = DateTime.Now.AddDays(-1),
                     CalificacionVibe = 5,
-                    Comentario = "¡Espectacular serenata! La acústica de la plaza y la seguridad municipal estuvieron al 100%."
+                    Comentario = "Vamos con todo el squad a la Plaza de San Francisco.",
+                    CodigoQr = $"QV-{eventoPublicado.Id:D4}-{usuario1.Id:D4}-SEREN001",
+                    EstadoRegistro = "Confirmado"
                 };
 
                 var checkIn2 = new CheckIn
@@ -409,19 +484,51 @@ namespace QuitoVibesMvc.Data
                     SquadId = squad.Id,
                     FechaHoraCheckIn = DateTime.Now.AddDays(-1),
                     CalificacionVibe = 5,
-                    Comentario = "Excelente ambientación en el Centro Histórico con el grupo de amigos."
+                    Comentario = "Confirmada mi asistencia con el grupo.",
+                    CodigoQr = $"QV-{eventoPublicado.Id:D4}-{amigo.Id:D4}-SEREN002",
+                    EstadoRegistro = "Confirmado"
                 };
 
                 context.CheckIns.AddRange(checkIn1, checkIn2);
 
                 // Escenario de demostración de los Cores 1 y 2:
-                //  - 'usuario' ya fue a la Gala con su squad (para que 'amigo' coincida al hacer check-in).
-                //  - 'ana' (amiga de 'usuario') fue a la Noche de Museos, que se le recomienda a 'usuario'.
+                //  - 'usuario' ya está registrado en la Gala con su squad (para que 'amigo' coincida al registrarse).
+                //  - 'ana' (amiga de 'usuario') está registrada en la Noche de Museos, que se le recomienda a 'usuario'.
                 var gala = context.Eventos.First(e => e.Titulo.StartsWith("Gala"));
                 var museos = context.Eventos.First(e => e.Titulo.StartsWith("Noche de Museos"));
                 context.CheckIns.AddRange(
-                    new CheckIn { UserId = usuario1.Id, EventoId = gala.Id, SquadId = squad.Id, FechaHoraCheckIn = DateTime.Now.AddDays(-2), CalificacionVibe = 4 },
-                    new CheckIn { UserId = ana.Id, EventoId = museos.Id, FechaHoraCheckIn = DateTime.Now.AddDays(-1), CalificacionVibe = 5, Comentario = "Imperdible." });
+                    new CheckIn
+                    {
+                        UserId = usuario1.Id,
+                        EventoId = gala.Id,
+                        SquadId = squad.Id,
+                        FechaHoraCheckIn = DateTime.Now.AddDays(-2),
+                        CalificacionVibe = 4,
+                        CodigoQr = $"QV-{gala.Id:D4}-{usuario1.Id:D4}-GALA0001",
+                        EstadoRegistro = "Confirmado"
+                    },
+                    new CheckIn
+                    {
+                        UserId = ana.Id,
+                        EventoId = museos.Id,
+                        FechaHoraCheckIn = DateTime.Now.AddDays(-1),
+                        CalificacionVibe = 5,
+                        Comentario = "Imperdible.",
+                        CodigoQr = $"QV-{museos.Id:D4}-{ana.Id:D4}-MUSE0001",
+                        EstadoRegistro = "Confirmado"
+                    },
+                    // Pase QR histórico ya validado en puerta durante las Fiestas de Quito (Casa de la Cultura)
+                    new CheckIn
+                    {
+                        UserId = usuario1.Id,
+                        EventoId = context.Eventos.First(e => e.Titulo.Contains("Casa de la Cultura")).Id,
+                        FechaHoraCheckIn = DateTime.Now.AddDays(-5),
+                        CalificacionVibe = 5,
+                        Comentario = "Ingreso rápido con el pase QR en la Casa de la Cultura.",
+                        CodigoQr = $"QV-{context.Eventos.First(e => e.Titulo.Contains("Casa de la Cultura")).Id:D4}-{usuario1.Id:D4}-FDQ2026A",
+                        EstadoRegistro = "Validado",
+                        FechaValidacionQr = DateTime.Now.AddDays(-3).Date.AddHours(18).AddMinutes(14)
+                    });
                 context.SaveChanges();
             }
         }

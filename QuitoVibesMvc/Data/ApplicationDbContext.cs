@@ -96,6 +96,8 @@ namespace QuitoVibesMvc.Data
                       .WithMany(s => s.CheckIns)
                       .HasForeignKey(c => c.SquadId)
                       .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasIndex(c => c.CodigoQr).IsUnique();
             });
 
             // 6. Evento Cultural relationships & decimal precision

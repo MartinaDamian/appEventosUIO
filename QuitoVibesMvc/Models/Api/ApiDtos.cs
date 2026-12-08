@@ -94,7 +94,13 @@ namespace QuitoVibesMvc.Models.Api
         public int CheckInId { get; set; }
         public int EventoId { get; set; }
         public string EventoTitulo { get; set; } = string.Empty;
-        /// <summary>Aristas del grafo social reforzadas por este check-in (Core 2).</summary>
+        public DateTime FechaInicio { get; set; }
+        public string Lugar { get; set; } = string.Empty;
+        public string Asistente { get; set; } = string.Empty;
+        public string? Squad { get; set; }
+        public string CodigoQr { get; set; } = string.Empty;
+        public string EstadoRegistro { get; set; } = "Confirmado";
+        /// <summary>Aristas del grafo social reforzadas por este registro.</summary>
         public List<CoincidenciaDto> Coincidencias { get; set; } = new();
     }
 
@@ -103,10 +109,35 @@ namespace QuitoVibesMvc.Models.Api
         public int Id { get; set; }
         public int EventoId { get; set; }
         public string EventoTitulo { get; set; } = string.Empty;
+        public DateTime FechaInicioEvento { get; set; }
+        public string LugarEvento { get; set; } = string.Empty;
         public DateTime Fecha { get; set; }
         public string? Squad { get; set; }
         public int? CalificacionVibe { get; set; }
         public string? Comentario { get; set; }
+        public string CodigoQr { get; set; } = string.Empty;
+        public string EstadoRegistro { get; set; } = "Confirmado";
+        public DateTime? FechaValidacionQr { get; set; }
+    }
+
+    public class ValidarQrRequest
+    {
+        [Required(ErrorMessage = "Ingrese o escanee el código QR.")]
+        [StringLength(40)]
+        public string CodigoQr { get; set; } = string.Empty;
+    }
+
+    public class ValidarQrResponse
+    {
+        public bool Valido { get; set; }
+        public string Estado { get; set; } = string.Empty; // Validado | YaValidado | Invalido | Cancelado
+        public string Mensaje { get; set; } = string.Empty;
+        public string CodigoQr { get; set; } = string.Empty;
+        public int? EventoId { get; set; }
+        public string? EventoTitulo { get; set; }
+        public string? Asistente { get; set; }
+        public string? Squad { get; set; }
+        public DateTime? FechaValidacion { get; set; }
     }
 
     public class RecomendacionDto

@@ -50,8 +50,9 @@ namespace QuitoVibesMvc.Repositories
     {
         Task<bool> ExisteCheckInAsync(int userId, int eventoId);
         Task AddCheckInAsync(CheckIn checkIn);
+        Task<CheckIn?> ObtenerCheckInPorQrAsync(string codigoQr);         // rastreada para validar ingreso
         Task<List<CheckIn>> CheckInsDeEventoAsync(int eventoId);          // incluye User
-        Task<List<CheckIn>> CheckInsDeUsuarioAsync(int userId);           // incluye Evento y Squad
+        Task<List<CheckIn>> CheckInsDeUsuarioAsync(int userId);           // incluye Evento.Parroquia y Squad
         Task<List<int>> EventosAsistidosIdsAsync(int userId);
         Task<List<CheckInResumen>> CheckInsDeUsuariosAsync(IEnumerable<int> userIds);
         Task<List<int>> SquadIdsDeUsuarioAsync(int userId);

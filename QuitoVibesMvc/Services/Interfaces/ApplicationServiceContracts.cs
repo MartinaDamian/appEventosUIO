@@ -39,7 +39,7 @@ namespace QuitoVibesMvc.Services.Interfaces
         Task<EventoIndexViewModel> ObtenerIndexAsync(string? search, int? categoriaId, int? parroquiaId, int? estado);
         Task<EventoDetailsViewModel?> ObtenerDetalleAsync(int id);
         Task<List<EventoItemDto>> ObtenerDestacadosAsync(int tomar);
-        Task<PagedResult<EventoResumenDto>> ListarPublicosAsync(string? search, int? categoriaId, int? parroquiaId, int pagina, int tamano);
+        Task<PagedResult<EventoResumenDto>> ListarPublicosAsync(string? search, int? categoriaId, int? parroquiaId, int pagina, int tamano, string? estado = null);
         Task<EventoDetalleDto?> ObtenerPublicoAsync(int id);
     }
 
@@ -64,6 +64,7 @@ namespace QuitoVibesMvc.Services.Interfaces
     {
         Task<OperationResult<CheckInResultDto>> RealizarCheckInAsync(int userId, CheckInRequest request);
         Task<List<CheckInDto>> MisCheckInsAsync(int userId);
+        Task<ValidarQrResponse> ValidarQrAsync(string codigoQr);
     }
 
     public interface IJwtTokenService

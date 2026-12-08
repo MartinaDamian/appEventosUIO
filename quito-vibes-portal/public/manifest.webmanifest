@@ -1,0 +1,19 @@
+{
+  "name": "A la Vuelta · Quito Vibes",
+  "short_name": "Quito Vibes",
+  "description": "Agenda cultural de Quito con registro previo y pase QR verificable para celulares.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F1F5F9",
+  "theme_color": "#002B49",
+  "lang": "es-EC",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
