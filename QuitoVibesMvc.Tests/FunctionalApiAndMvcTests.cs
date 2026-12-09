@@ -190,5 +190,32 @@ namespace QuitoVibesMvc.Tests
             var swagger = await client.GetAsync("/swagger/v1/swagger.json");
             Assert.Equal(HttpStatusCode.OK, swagger.StatusCode);
         }
+
+        // ---------- PRUEBA FUNCIONAL 4: Top Eventos con Asistentes (API + Seguridad MVC) ----------
+        [Fact]
+        public async Task PF04_TopEventos_ExponeRankingConAsistentesYProtegeVistaMvc()
+        {
+            var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+            // 1. API pública /api/v1/eventos/top devuelve ranking ordenado descendentemente con asistentes
+            var top = await client.GetFromJsonAsync<List<TopEventoDto>>("/api/v1/eventos/top?limite=5", JsonOpts);
+            Assert.NotNull(top);
+            Assert.NotEmpty(top!);
+            Assert.Equal(1, top[0].Posicion);
+            Assert.All(top, e => Assert.Contains(e.Estado, new[] { "Publicado", "Concluido" }));
+            Assert.True(top[0].TotalCheckIns >= top[^1].TotalCheckIns);
+            Assert.NotEmpty(top[0].Asistentes);
+
+            // 2. Filtro por eventos concluidos de Fiestas de Quito
+            var topConcluidos = await client.GetFromJsonAsync<List<TopEventoDto>>("/api/v1/eventos/top?estado=Concluido&limite=5", JsonOpts);
+            Assert.NotNull(topConcluidos);
+            Assert.NotEmpty(topConcluidos!);
+            Assert.All(topConcluidos!, e => Assert.Equal("Concluido", e.Estado));
+
+            // 3. Vista administrativa /Eventos/Top exige autenticación MVC
+            var mvcTop = await client.GetAsync("/Eventos/Top");
+            Assert.Equal(HttpStatusCode.Redirect, mvcTop.StatusCode);
+            Assert.Contains("/Account/Login", mvcTop.Headers.Location!.ToString());
+        }
     }
 }

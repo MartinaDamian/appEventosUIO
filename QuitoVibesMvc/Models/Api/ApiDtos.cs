@@ -69,6 +69,24 @@ namespace QuitoVibesMvc.Models.Api
         public PrediccionAforoDto? Prediccion { get; set; }
     }
 
+    public class AsistenteEventoDto
+    {
+        public string Nombre { get; set; } = string.Empty;
+        public string? Squad { get; set; }
+        public string EstadoRegistro { get; set; } = "Confirmado";
+        public int? CalificacionVibe { get; set; }
+        public DateTime FechaRegistro { get; set; }
+    }
+
+    public class TopEventoDto : EventoResumenDto
+    {
+        public int Posicion { get; set; }
+        public double PorcentajeOcupacion { get; set; }
+        public double? PromedioVibe { get; set; }
+        public int TotalValidados { get; set; }
+        public List<AsistenteEventoDto> Asistentes { get; set; } = new();
+    }
+
     public class CheckInRequest
     {
         [Range(1, int.MaxValue, ErrorMessage = "Indique el evento.")]

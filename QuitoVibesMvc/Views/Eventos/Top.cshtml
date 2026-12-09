@@ -1,0 +1,215 @@
+@model List<QuitoVibesMvc.Models.Api.TopEventoDto>
+
+@{
+    ViewData["Title"] = "Top Eventos con Asistentes";
+    var estadoSel = (ViewData["EstadoSeleccionado"] as string) ?? "";
+    var totalAsistentes = Model.Sum(e => e.TotalCheckIns);
+    var totalValidados = Model.Sum(e => e.TotalValidados);
+    var lider = Model.FirstOrDefault();
+}
+
+<!-- Encabezado institucional -->
+<div class="card card-quito mb-4 shadow-sm">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h2 class="titulo-seccion mb-1">
+                    <i class="bi bi-trophy-fill text-warning me-2"></i>Top Eventos Culturales con Asistentes
+                </h2>
+                <p class="text-muted mb-0 small">
+                    Ranking dinámico generado desde <code>Eventos</code> y <code>CheckIns</code> (ordenado por asistentes registrados y aforo)
+                </p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a asp-action="Index" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-left me-1"></i> Volver al Gestor
+                </a>
+                <a asp-action="Create" class="btn btn-rojo-alcaldia">
+                    <i class="bi bi-plus-circle-fill me-1"></i> Nuevo Evento
+                </a>
+            </div>
+        </div>
+
+        <hr class="my-3" />
+
+        <!-- Resumen rápido -->
+        <div class="row g-2 text-center">
+            <div class="col-6 col-md-3">
+                <div class="p-2 border rounded bg-light h-100">
+                    <span class="badge bg-primary mb-1">Eventos en Ranking</span>
+                    <h4 class="fw-bold mb-0 text-dark">@Model.Count</h4>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-2 border rounded bg-light h-100">
+                    <span class="badge bg-danger mb-1">Total Asistentes</span>
+                    <h4 class="fw-bold mb-0 text-danger">@totalAsistentes</h4>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-2 border rounded bg-light h-100">
+                    <span class="badge bg-success mb-1">QR Validados en Puerta</span>
+                    <h4 class="fw-bold mb-0 text-success">@totalValidados</h4>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-2 border rounded bg-light h-100">
+                    <span class="badge bg-warning text-dark mb-1">#1 Más Popular</span>
+                    <div class="fw-bold small text-dark text-truncate" title="@(lider?.Titulo ?? "Sin datos")">
+                        @(lider != null ? lider.Titulo : "Sin datos")
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros por estado -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Filtro por estado">
+                <a asp-action="Top" asp-route-estado=""
+                   class="btn @(string.IsNullOrEmpty(estadoSel) ? "btn-primary" : "btn-outline-primary")">
+                    <i class="bi bi-stars me-1"></i> Todos (Publicados y Concluidos)
+                </a>
+                <a asp-action="Top" asp-route-estado="Publicado"
+                   class="btn @(estadoSel == "Publicado" ? "btn-success" : "btn-outline-success")">
+                    <i class="bi bi-check-circle me-1"></i> Solo Publicados
+                </a>
+                <a asp-action="Top" asp-route-estado="Concluido"
+                   class="btn @(estadoSel == "Concluido" ? "btn-info text-dark" : "btn-outline-info text-dark")">
+                    <i class="bi bi-flag-fill me-1"></i> Fiestas de Quito (Concluidos)
+                </a>
+            </div>
+            <small class="text-muted">
+                <i class="bi bi-braces me-1"></i> API equivalente: <code>GET /api/v1/eventos/top</code>
+            </small>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla principal del Top Eventos con Asistentes -->
+<div class="table-responsive shadow-sm rounded">
+    <table class="table table-municipio mb-0 align-middle">
+        <thead>
+            <tr>
+                <th style="width: 6%;" class="text-center">#</th>
+                <th style="width: 24%;">Evento Cultural</th>
+                <th style="width: 15%;">Ubicación y Categoría</th>
+                <th style="width: 15%;">Asistentes y Ocupación</th>
+                <th style="width: 8%;" class="text-center">Vibe</th>
+                <th style="width: 24%;">Asistentes Registrados</th>
+                <th style="width: 8%;" class="text-center">Detalle</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                foreach (var ev in Model)
+                {
+                    var rankClass = ev.Posicion switch
+                    {
+                        1 => "bg-warning text-dark",
+                        2 => "bg-secondary text-white",
+                        3 => "bg-danger text-white",
+                        _ => "bg-light text-dark border"
+                    };
+                    var barWidth = Math.Min(100, Math.Max(ev.TotalCheckIns > 0 ? 4 : 0, ev.PorcentajeOcupacion));
+                    <tr>
+                        <td class="text-center">
+                            <span class="badge @rankClass fs-6 px-2 py-1">#@ev.Posicion</span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                @if (!string.IsNullOrEmpty(ev.ImagenUrl))
+                                {
+                                    <img src="@ev.ImagenUrl" alt="@ev.Titulo" class="rounded" style="width: 48px; height: 48px; object-fit: cover;" />
+                                }
+                                <div>
+                                    <a asp-action="Details" asp-route-id="@ev.Id" class="fw-bold text-dark text-decoration-none">
+                                        @ev.Titulo
+                                    </a>
+                                    <div class="small text-muted">
+                                        <i class="bi bi-calendar3 me-1"></i>@ev.FechaInicio.ToString("dd/MM/yyyy HH:mm")
+                                    </div>
+                                    <span class="badge @(ev.Estado == "Concluido" ? "bg-info text-dark" : "bg-success") mt-1">
+                                        @ev.Estado
+                                    </span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold small text-dark">
+                                <i class="bi bi-geo-alt-fill text-danger me-1"></i>@ev.Parroquia
+                            </div>
+                            <span class="badge bg-azul-plomo mt-1">@ev.CategoriaPrincipal</span>
+                            <div class="small text-muted mt-1">@ev.Organizador</div>
+                        </td>
+                        <td>
+                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                <span><i class="bi bi-people-fill text-primary me-1"></i>@ev.TotalCheckIns / @ev.Aforo</span>
+                                <span class="text-muted">@ev.PorcentajeOcupacion.ToString("0.##")%</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-danger" role="progressbar" style="width: @barWidth.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                            </div>
+                            <div class="small text-muted mt-1">
+                                <i class="bi bi-qr-code-scan text-success me-1"></i>Validados en puerta: <strong>@ev.TotalValidados</strong>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            @if (ev.PromedioVibe.HasValue)
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-star-fill me-1"></i>@ev.PromedioVibe.Value.ToString("0.0")
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Sin calif.</span>
+                            }
+                            <div class="small text-secondary mt-1">@ev.Vibra</div>
+                        </td>
+                        <td>
+                            @if (ev.Asistentes.Any())
+                            {
+                                <div class="d-flex flex-column gap-1">
+                                    @foreach (var a in ev.Asistentes)
+                                    {
+                                        <div class="d-flex align-items-center justify-content-between gap-2 bg-light border rounded px-2 py-1 small">
+                                            <div>
+                                                <i class="bi bi-person-check-fill text-primary me-1"></i>
+                                                <strong>@a.Nombre</strong>
+                                                @if (!string.IsNullOrEmpty(a.Squad))
+                                                {
+                                                    <span class="badge bg-info text-dark ms-1">@a.Squad</span>
+                                                }
+                                            </div>
+                                            <span class="badge @(a.EstadoRegistro == "Validado" ? "bg-success" : "bg-warning text-dark")">
+                                                @a.EstadoRegistro
+                                            </span>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted small fst-italic">Aún sin asistentes registrados</span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="Details" asp-route-id="@ev.Id" class="btn btn-sm btn-outline-primary" title="Ver detalle del evento">
+                                <i class="bi bi-eye-fill"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        No hay eventos publicados ni concluidos para mostrar en el ranking.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

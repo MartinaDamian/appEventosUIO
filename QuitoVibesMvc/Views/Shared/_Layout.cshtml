@@ -49,9 +49,15 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Eventos" ? "active" : "")" 
+                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Eventos" && ViewContext.RouteData.Values["action"]?.ToString() != "Top" ? "active" : "")" 
                            asp-controller="Eventos" asp-action="Index">
                             <i class="bi bi-calendar3 me-1"></i> Gestor Admin <span class="badge bg-warning text-dark ms-1">Admin</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Eventos" && ViewContext.RouteData.Values["action"]?.ToString() == "Top" ? "active" : "")" 
+                           asp-controller="Eventos" asp-action="Top">
+                            <i class="bi bi-trophy-fill text-warning me-1"></i> Top Eventos
                         </a>
                     </li>
                     <li class="nav-item">

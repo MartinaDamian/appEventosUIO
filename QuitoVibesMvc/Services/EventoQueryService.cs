@@ -95,5 +95,17 @@ namespace QuitoVibesMvc.Services
 
             return _mapper.ToDetalleApi(e, pred);
         }
+
+        public async Task<List<TopEventoDto>> ObtenerTopAsync(int limite = 10, string? estado = null)
+        {
+            EstadoEvento? estadoFiltro = null;
+            if (string.Equals(estado, "Publicado", StringComparison.OrdinalIgnoreCase))
+                estadoFiltro = EstadoEvento.Publicado;
+            else if (string.Equals(estado, "Concluido", StringComparison.OrdinalIgnoreCase))
+                estadoFiltro = EstadoEvento.Concluido;
+
+            var eventos = await _uow.Eventos.ObtenerTopEventosAsync(Math.Clamp(limite, 1, 20), estadoFiltro);
+            return eventos.Select((e, idx) => _mapper.ToTop(e, idx + 1)).ToList();
+        }
     }
 }

@@ -40,6 +40,35 @@ namespace QuitoVibesMvc.Services
             return dto;
         }
 
+        public TopEventoDto ToTop(EventoCultural e, int posicion)
+        {
+            var calificaciones = e.CheckIns
+                .Where(c => c.CalificacionVibe.HasValue)
+                .Select(c => c.CalificacionVibe!.Value)
+                .ToList();
+
+            var dto = new TopEventoDto
+            {
+                Posicion = posicion,
+                PorcentajeOcupacion = e.Aforo > 0 ? Math.Round((double)e.CheckIns.Count / e.Aforo * 100.0, 2) : 0,
+                PromedioVibe = calificaciones.Count > 0 ? Math.Round(calificaciones.Average(), 1) : null,
+                TotalValidados = e.CheckIns.Count(c => c.EstadoRegistro == "Validado"),
+                Asistentes = e.CheckIns
+                    .OrderByDescending(c => c.FechaHoraCheckIn)
+                    .Select(c => new AsistenteEventoDto
+                    {
+                        Nombre = c.User?.NombreCompleto ?? "Ciudadano",
+                        Squad = c.Squad?.Nombre,
+                        EstadoRegistro = c.EstadoRegistro,
+                        CalificacionVibe = c.CalificacionVibe,
+                        FechaRegistro = c.FechaHoraCheckIn
+                    })
+                    .ToList()
+            };
+            LlenarResumen(dto, e);
+            return dto;
+        }
+
         private static void LlenarResumen(EventoResumenDto dto, EventoCultural e)
         {
             dto.Id = e.Id;

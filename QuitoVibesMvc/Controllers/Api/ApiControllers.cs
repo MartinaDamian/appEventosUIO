@@ -82,6 +82,14 @@ namespace QuitoVibesMvc.Controllers.Api
             return Ok(await _consultas.ListarPublicosAsync(search, categoriaId, parroquiaId, pagina, tamano, estado));
         }
 
+        /// <summary>Ranking de los eventos con más asistentes registrados y detalle de asistentes.</summary>
+        [HttpGet("top")]
+        public async Task<ActionResult<List<TopEventoDto>>> Top(
+            [FromQuery] int limite = 10, [FromQuery] string? estado = null)
+        {
+            return Ok(await _consultas.ObtenerTopAsync(Math.Clamp(limite, 1, 20), estado));
+        }
+
         /// <summary>Detalle de un evento publicado, incluida la predicción de aforo y vibra (Core 3).</summary>
         [HttpGet("{id:int}")]
         public async Task<ActionResult<EventoDetalleDto>> Obtener(int id)

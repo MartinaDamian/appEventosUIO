@@ -18,6 +18,7 @@ namespace QuitoVibesMvc.Services.Interfaces
     {
         EventoItemDto ToItem(EventoCultural e);
         EventoResumenDto ToResumen(EventoCultural e);
+        TopEventoDto ToTop(EventoCultural e, int posicion);
         EventoDetalleDto ToDetalleApi(EventoCultural e, PrediccionAforoDto? prediccion);
         EventoDetailsViewModel ToDetails(EventoCultural e, PrediccionAforoDto? prediccion, IEnumerable<Models.Enums.EstadoEvento> transiciones);
         EventoEditViewModel ToEdit(EventoCultural e, IEnumerable<Models.Enums.EstadoEvento> transiciones);
@@ -41,6 +42,7 @@ namespace QuitoVibesMvc.Services.Interfaces
         Task<List<EventoItemDto>> ObtenerDestacadosAsync(int tomar);
         Task<PagedResult<EventoResumenDto>> ListarPublicosAsync(string? search, int? categoriaId, int? parroquiaId, int pagina, int tamano, string? estado = null);
         Task<EventoDetalleDto?> ObtenerPublicoAsync(int id);
+        Task<List<TopEventoDto>> ObtenerTopAsync(int limite = 10, string? estado = null);
     }
 
     public interface IEventoCommandService

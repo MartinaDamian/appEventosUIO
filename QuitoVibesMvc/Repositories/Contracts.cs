@@ -27,6 +27,7 @@ namespace QuitoVibesMvc.Repositories
         Task<EventoCultural?> ObtenerAsync(int id);
         Task<EventoCultural?> ObtenerConDetalleAsync(int id);
         Task<List<EventoCultural>> ObtenerPublicadosVigentesAsync(IEnumerable<int>? excluirIds = null);
+        Task<List<EventoCultural>> ObtenerTopEventosAsync(int limite = 10, EstadoEvento? estado = null);
         Task AddAsync(EventoCultural evento);
         void Remove(EventoCultural evento);
     }

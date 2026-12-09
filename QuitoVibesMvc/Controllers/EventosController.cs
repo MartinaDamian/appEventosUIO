@@ -65,6 +65,15 @@ namespace QuitoVibesMvc.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> Top(string? estado = null, int limite = 10)
+        {
+            ViewData["EstadoSeleccionado"] = estado ?? "";
+            ViewData["LimiteSeleccionado"] = Math.Clamp(limite, 1, 20);
+            var ranking = await _consultas.ObtenerTopAsync(Math.Clamp(limite, 1, 20), estado);
+            return View(ranking);
+        }
+
+        [HttpGet]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null) return NotFound();

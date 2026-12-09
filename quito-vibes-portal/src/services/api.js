@@ -82,6 +82,13 @@ export const api = {
 
   getEventoDetalle: (id) => request(`/api/v1/eventos/${id}`),
 
+  getTopEventos: ({ limite = 10, estado = '' } = {}) => {
+    const params = new URLSearchParams();
+    params.set('limite', String(limite));
+    if (estado) params.set('estado', estado);
+    return request(`/api/v1/eventos/top?${params.toString()}`);
+  },
+
   // Catálogos jerárquicos (cascadas)
   getProvincias: () => request('/api/v1/catalogos/provincias'),
   getCantones: (provinciaId) => request(`/api/v1/catalogos/provincias/${provinciaId}/cantones`),

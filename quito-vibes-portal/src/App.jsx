@@ -5,6 +5,19 @@ import EventDetailModal from './components/EventDetailModal';
 import RecommendationsView from './components/RecommendationsView';
 import MyPassesView from './components/MyPassesView';
 import SocialGraphView from './components/SocialGraphView';
+import TopEventsView from './components/TopEventsView';
+
+function IconTrophy() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 21h8" />
+      <path d="M12 17v4" />
+      <path d="M7 4h10v5a5 5 0 0 1-10 0V4z" />
+      <path d="M7 6H4a2 2 0 0 0 0 4h3" />
+      <path d="M17 6h3a2 2 0 0 1 0 4h-3" />
+    </svg>
+  );
+}
 
 function IconCalendar() {
   return (
@@ -79,6 +92,11 @@ export default function App() {
   const [misCheckIns, setMisCheckIns] = useState([]);
   const [loadingSocial, setLoadingSocial] = useState(false);
 
+  // Top Eventos con asistentes
+  const [topEventos, setTopEventos] = useState([]);
+  const [estadoTop, setEstadoTop] = useState('');
+  const [loadingTop, setLoadingTop] = useState(false);
+
   useEffect(() => {
     Promise.all([api.getCategorias(), api.getProvincias()])
       .then(([cats, provs]) => {
@@ -131,6 +149,22 @@ export default function App() {
   useEffect(() => {
     cargarEventos();
   }, [cargarEventos]);
+
+  const cargarTopEventos = useCallback(async () => {
+    setLoadingTop(true);
+    try {
+      const data = await api.getTopEventos({ limite: 10, estado: estadoTop });
+      setTopEventos(data);
+    } catch {
+      setTopEventos([]);
+    } finally {
+      setLoadingTop(false);
+    }
+  }, [estadoTop]);
+
+  useEffect(() => {
+    cargarTopEventos();
+  }, [cargarTopEventos]);
 
   const cargarSocial = useCallback(async () => {
     if (!session) {
@@ -209,6 +243,9 @@ export default function App() {
           <nav className="nav-tabs" aria-label="Navegación principal">
             <button type="button" className={`nav-btn ${tab === 'explorar' ? 'active' : ''}`} onClick={() => setTab('explorar')}>
               Cartelera
+            </button>
+            <button type="button" className={`nav-btn ${tab === 'top' ? 'active' : ''}`} onClick={() => setTab('top')}>
+              Top Eventos
             </button>
             <button type="button" className={`nav-btn ${tab === 'recomendaciones' ? 'active' : ''}`} onClick={() => abrirTabPrivada('recomendaciones')}>
               Para ti
@@ -492,6 +529,16 @@ export default function App() {
           </>
         )}
 
+        {tab === 'top' && (
+          <TopEventsView
+            topEventos={topEventos}
+            loading={loadingTop}
+            estadoFiltro={estadoTop}
+            onChangeEstado={setEstadoTop}
+            onSelectEvento={setSelectedEventoId}
+          />
+        )}
+
         {tab === 'recomendaciones' && (
           <RecommendationsView
             recomendaciones={recomendaciones}
@@ -508,6 +555,7 @@ export default function App() {
             onSelectEvento={setSelectedEventoId}
             onTicketValidated={() => {
               cargarEventos();
+              cargarTopEventos();
               cargarSocial();
             }}
           />
@@ -537,6 +585,15 @@ export default function App() {
         >
           <IconCalendar />
           <span>Cartelera</span>
+        </button>
+
+        <button
+          type="button"
+          className={`bottom-tab ${tab === 'top' ? 'active' : ''}`}
+          onClick={() => setTab('top')}
+        >
+          <IconTrophy />
+          <span>Top</span>
         </button>
 
         <button
@@ -580,6 +637,7 @@ export default function App() {
           onRequireLogin={() => setShowLogin(true)}
           onCheckInDone={() => {
             cargarEventos();
+            cargarTopEventos();
             cargarSocial();
           }}
         />

@@ -72,6 +72,25 @@ namespace QuitoVibesMvc.Repositories
                 .ToListAsync();
         }
 
+        public Task<List<EventoCultural>> ObtenerTopEventosAsync(int limite = 10, EstadoEvento? estado = null)
+        {
+            var q = ConRelaciones()
+                .Include(e => e.CheckIns).ThenInclude(c => c.User)
+                .Include(e => e.CheckIns).ThenInclude(c => c.Squad)
+                .AsNoTracking();
+
+            q = estado.HasValue
+                ? q.Where(e => e.Estado == estado.Value)
+                : q.Where(e => e.Estado == EstadoEvento.Publicado || e.Estado == EstadoEvento.Concluido);
+
+            return q
+                .OrderByDescending(e => e.CheckIns.Count)
+                .ThenByDescending(e => e.Aforo)
+                .ThenBy(e => e.FechaInicio)
+                .Take(limite)
+                .ToListAsync();
+        }
+
         public async Task AddAsync(EventoCultural evento) => await _ctx.Eventos.AddAsync(evento);
 
         public void Remove(EventoCultural evento) => _ctx.Eventos.Remove(evento);
